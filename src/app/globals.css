@@ -1,0 +1,635 @@
+@import "tailwindcss";
+
+/* Font families are provided by next/font as CSS variables on <html>. */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-archivo), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  /* Brand blue — scale derived from the logo's sky blue (#1898D0 = 500). */
+  --color-brand-50: #eef8fd;
+  --color-brand-100: #d7effa;
+  --color-brand-200: #b0dff4;
+  --color-brand-300: #7ac8ec;
+  --color-brand-400: #3fb0e2;
+  --color-brand-500: #1898d0;
+  --color-brand-600: #0e7db3;
+  --color-brand-700: #0d6591;
+  --color-brand-800: #105477;
+  --color-brand-900: #134663;
+  --color-brand-950: #0c2d42;
+
+  /* Steel — derived from the logo's grey (#A3AAAC = 400). */
+  --color-steel-50: #f6f7f8;
+  --color-steel-100: #edeff0;
+  --color-steel-200: #dadee0;
+  --color-steel-300: #bfc5c8;
+  --color-steel-400: #a3aaac;
+  --color-steel-500: #879093;
+  --color-steel-600: #6c7478;
+  --color-steel-700: #535b61;
+  --color-steel-800: #3e4346;
+  --color-steel-900: #26292b;
+
+  /* Ink — deep navy surfaces for dark sections. */
+  --color-ink-950: #050a12;
+  --color-ink-900: #08111c;
+  --color-ink-800: #0d1a29;
+  --color-ink-700: #142538;
+  --color-ink-600: #1d3249;
+
+  /* Light surfaces. */
+  --color-canvas: #f3f6f9;
+  --color-line: #dfe6ec;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee 70s linear infinite;
+  --animate-marquee-reverse: marquee 70s linear infinite reverse;
+  --animate-sweep: sweep 14s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-swap-in: swap-in 0.7s var(--ease-out-expo) both;
+
+  @keyframes swap-in {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+      filter: blur(6px);
+    }
+  }
+
+  @keyframes sweep {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+/* ---------- Typography system ---------- */
+@utility type-display {
+  font-family: var(--font-display);
+  font-stretch: 116%;
+  font-weight: 620;
+  font-size: clamp(2.6rem, 1.2rem + 5.2vw, 6.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+@utility type-hero {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 600;
+  font-size: clamp(2.45rem, 1.45rem + 3.2vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 600;
+  font-size: clamp(2rem, 1.2rem + 2.9vw, 3.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+}
+
+@utility type-h3 {
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-weight: 600;
+  font-size: clamp(1.2rem, 1.06rem + 0.5vw, 1.55rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+@utility type-stat {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 600;
+  font-size: clamp(2.1rem, 1.5rem + 2vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-lead {
+  font-size: clamp(1.05rem, 0.97rem + 0.35vw, 1.3rem);
+  line-height: 1.6;
+}
+
+@utility type-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* ---------- Surfaces & decoration ---------- */
+@utility bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(to right, rgb(8 17 28 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(8 17 28 / 0.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Soft studio floor for transparent product renders. */
+@utility bg-stage {
+  background:
+    radial-gradient(70% 55% at 50% 62%, rgb(24 152 208 / 0.1), transparent 70%),
+    radial-gradient(120% 90% at 50% 0%, #ffffff, var(--color-canvas));
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-ink-950);
+  }
+
+  /*
+   * Branded scrollbar. Chromium/Safari use ::-webkit-scrollbar (arrow buttons removed); the standard
+   * properties are applied only where those pseudo-elements are unsupported (Firefox), because in
+   * Chromium they would override the custom styling and bring the arrow buttons back.
+   */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink-950);
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid var(--color-ink-950);
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--color-brand-400), var(--color-brand-700));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--color-brand-300), var(--color-brand-500));
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-brand-500) var(--color-ink-950);
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 3px;
+  }
+
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+}
+
+@layer components {
+  /* Airflow lines drifting through dark sections. */
+  .airflow-path {
+    stroke-dasharray: 2 18;
+    animation: airflow var(--airflow-duration, 9s) linear infinite;
+  }
+
+  @keyframes airflow {
+    to {
+      stroke-dashoffset: -400;
+    }
+  }
+
+  @keyframes scan {
+    0% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(260%);
+      opacity: 0;
+    }
+  }
+
+  /* Hero slideshow progress: the CSS animation drives auto-advance (see HeroShowcase). */
+  .hero-progress {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .hero-progress[data-state="done"] {
+    transform: scaleX(1);
+  }
+  .hero-progress[data-state="active"] {
+    animation: hero-progress var(--slide-duration, 7s) linear forwards;
+  }
+  .hero-progress[data-paused="true"] {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-progress[data-state="active"] {
+      animation: none;
+      transform: scaleX(1);
+    }
+  }
+  @keyframes hero-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /*
+   * Scroll reveal, driven by <RevealObserver/>: `.reveal` elements stay hidden until they enter the
+   * viewport. `reveal-ready` is only set once JavaScript runs, so content is never lost without it.
+   * Animations use `backwards` fill so they never override hover transforms afterwards.
+   */
+  .reveal-ready .reveal:not(.is-revealed) {
+    opacity: 0;
+  }
+  .reveal.is-revealed {
+    animation: reveal-up 0.85s var(--ease-out-expo) backwards;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal-zoom.is-revealed {
+    animation-name: reveal-zoom;
+  }
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      translate: 0 1.75rem;
+      filter: blur(6px);
+    }
+  }
+  @keyframes reveal-zoom {
+    from {
+      opacity: 0;
+      scale: 0.94;
+      filter: blur(8px);
+    }
+  }
+  @keyframes reveal-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /*
+   * Mobile menu: a data-state machine (closed -> open -> closing) drives plain transitions, so entry
+   * and exit animate identically in every browser. Only opacity/translate animate (GPU-friendly).
+   */
+  .mobile-menu {
+    opacity: 0;
+    translate: 0 -0.75rem;
+    transition:
+      opacity 0.32s var(--ease-out-expo),
+      translate 0.45s var(--ease-out-expo);
+  }
+  .mobile-menu[data-state="open"] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .mobile-menu::backdrop {
+    background: transparent;
+  }
+  .mobile-menu-item {
+    opacity: 0;
+    translate: 0 1rem;
+    transition:
+      opacity 0.45s var(--ease-out-expo),
+      translate 0.6s var(--ease-out-expo);
+  }
+  .mobile-menu[data-state="open"] .mobile-menu-item {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: calc(var(--i, 0) * 45ms + 60ms);
+  }
+
+  /* Process steps: numbers fill with the brand gradient and accent rules draw in once revealed. */
+  .process-number {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-steel-300);
+    background: linear-gradient(100deg, var(--color-brand-400), var(--color-brand-700)) no-repeat left / 0% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition:
+      background-size 1.6s var(--ease-out-expo),
+      -webkit-text-stroke-color 0.8s ease;
+  }
+  .is-revealed .process-number {
+    background-size: 100% 100%;
+    -webkit-text-stroke-color: transparent;
+    transition-delay: calc(var(--reveal-delay, 0ms) + 300ms);
+  }
+  .process-rule {
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 1.5s var(--ease-out-expo);
+  }
+  .is-revealed .process-rule {
+    scale: 1 1;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .process-number,
+    .process-rule {
+      transition: none;
+    }
+  }
+
+  /* Hero entrance: CSS-only so it never waits for JavaScript (protects LCP). */
+  .hero-in {
+    animation: reveal-up 1.2s var(--ease-out-expo) backwards;
+    animation-delay: var(--hero-delay, 0ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal.is-revealed,
+    .reveal-zoom.is-revealed {
+      animation: reveal-fade 0.4s linear backwards;
+    }
+    .hero-in {
+      animation: none;
+    }
+    .mobile-menu,
+    .mobile-menu-item {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .airflow-path,
+    .motion-safe-only {
+      animation: none !important;
+    }
+  }
+}
+
+/* Animated light travelling around the AURA 5.0 frame border. */
+@property --frame-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer components {
+  .aura-frame {
+    background: conic-gradient(
+      from var(--frame-angle),
+      rgb(255 255 255 / 0.08) 0deg,
+      var(--color-brand-400) 60deg,
+      rgb(255 255 255 / 0.08) 130deg,
+      rgb(255 255 255 / 0.08) 360deg
+    );
+    animation: frame-spin 7s linear infinite;
+  }
+  @keyframes frame-spin {
+    to {
+      --frame-angle: 360deg;
+    }
+  }
+
+  /* Data flowing along a connector toward the control core. */
+  .connector {
+    background:
+      linear-gradient(90deg, transparent, var(--color-brand-300), transparent) no-repeat,
+      linear-gradient(90deg, rgb(63 176 226 / 0.18), rgb(63 176 226 / 0.18));
+    background-size:
+      45% 100%,
+      100% 100%;
+    animation: connector-flow 2.4s linear infinite;
+  }
+  .connector-reverse {
+    animation-direction: reverse;
+  }
+  @keyframes connector-flow {
+    from {
+      background-position:
+        -70% 0,
+        0 0;
+    }
+    to {
+      background-position:
+        170% 0,
+        0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aura-frame,
+    .connector {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  /* Word-by-word statement reveal: the container stays still, each word rises in sequence. */
+  .reveal-words.is-revealed {
+    animation: none;
+  }
+  .reveal-words .word {
+    display: inline-block;
+  }
+  .reveal-words.is-revealed .word {
+    animation: word-in 0.9s var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      translate: 0 0.45em;
+      filter: blur(6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-words.is-revealed .word {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  /* Re-runnable word animation (testimonial quotes re-key on every change). */
+  .words-live .word {
+    display: inline-block;
+    animation: word-in 0.8s var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * 28ms + 60ms);
+  }
+
+  /* "Established 2000": outlined numerals that fill with the brand gradient once revealed. */
+  .est-number {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.3);
+    background: linear-gradient(100deg, var(--color-brand-300), var(--color-brand-600)) no-repeat left / 0% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition:
+      background-size 1.8s var(--ease-out-expo),
+      -webkit-text-stroke-color 0.8s ease;
+  }
+  .is-revealed .est-number {
+    background-size: 100% 100%;
+    -webkit-text-stroke-color: transparent;
+    transition-delay: 350ms;
+  }
+
+  /* Network map: routes draw in, data flows outward, nodes pop and pulse. */
+  .map-arc {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.8s var(--ease-out-expo);
+    transition-delay: var(--d, 0ms);
+  }
+  .map-flow {
+    stroke-dasharray: 0.012 0.05;
+    animation: map-flow 3.2s linear infinite;
+    transition: opacity 0.6s ease;
+    transition-delay: calc(var(--d, 0ms) + 1100ms);
+  }
+  .map-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 0.6s ease,
+      scale 0.9s var(--ease-out-expo);
+    transition-delay: var(--d, 0ms);
+  }
+  .map-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: map-pulse 2.8s var(--ease-out-expo) infinite;
+    animation-delay: var(--d, 0ms);
+  }
+  .reveal-ready .reveal:not(.is-revealed) .map-arc {
+    stroke-dashoffset: 1;
+  }
+  .reveal-ready .reveal:not(.is-revealed) .map-flow,
+  .reveal-ready .reveal:not(.is-revealed) .map-node {
+    opacity: 0;
+  }
+  .reveal-ready .reveal:not(.is-revealed) .map-node {
+    scale: 0.3;
+  }
+  @keyframes map-flow {
+    to {
+      stroke-dashoffset: -0.62;
+    }
+  }
+  @keyframes map-pulse {
+    from {
+      opacity: 0.65;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 2.8;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .words-live .word,
+    .map-flow,
+    .map-pulse {
+      animation: none;
+    }
+    .est-number,
+    .map-arc,
+    .map-node {
+      transition: none;
+    }
+  }
+}
+
+@layer components {
+  /* Slow radar ring expanding from the head office on the network map. */
+  .map-radar {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: map-radar 4.5s var(--ease-out-expo) infinite;
+  }
+  @keyframes map-radar {
+    from {
+      opacity: 0.5;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 7;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map-radar {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+@layer components {
+  /* Underline that draws in from the left on hover/focus (footer and inline links). */
+  .link-draw {
+    background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
+    transition:
+      background-size 0.45s var(--ease-out-expo),
+      color 0.3s ease;
+  }
+  .link-draw:hover,
+  .link-draw:focus-visible {
+    background-size: 100% 1px;
+  }
+}
