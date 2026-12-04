@@ -25,7 +25,7 @@ export function MobileActionBar() {
     <nav
       aria-label="Quick contact"
       className={cn(
-        "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex gap-1 rounded-2xl border border-white/10 bg-ink-950/90 p-1.5 text-white shadow-2xl backdrop-blur-xl transition-[translate,opacity] duration-500 ease-out-expo md:hidden",
+        "quick-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex gap-1 rounded-2xl border border-white/10 bg-ink-950/90 p-1.5 text-white shadow-2xl backdrop-blur-xl transition-[translate,opacity] duration-500 ease-out-expo md:hidden",
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[150%] opacity-0",
       )}
     >

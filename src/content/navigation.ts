@@ -3,14 +3,15 @@ import { productFamilies } from "./products";
 import type { NavLink } from "./types";
 
 /**
- * Route map for the full site. Only `/` exists in phase 1; the remaining routes are the planned
- * information architecture so navigation is already correct when those pages are built.
+ * Route map for the full site. Routes not built yet resolve to the branded "next phase" page, so
+ * navigation is already correct when those pages arrive.
  */
 export const routes = {
   home: "/",
   products: "/products",
   product: (slug: string) => `/products/${slug}`,
-  productFamily: (slug: string) => `/products?family=${slug}`,
+  /** Each family is a chapter of the static catalogue page (keeps /products fully prerendered). */
+  productFamily: (slug: string) => `/products#${slug}`,
   industries: "/industries",
   industry: (slug: string) => `/industries/${slug}`,
   projects: "/projects",

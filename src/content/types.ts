@@ -46,6 +46,8 @@ export interface Product {
 export interface ProductFamily {
   readonly slug: ProductFamilySlug;
   readonly name: string;
+  /** Compact label for chips and tight navigation. */
+  readonly shortName: string;
   readonly summary: string;
 }
 

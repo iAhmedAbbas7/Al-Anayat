@@ -157,6 +157,13 @@
   background-size: 72px 72px;
 }
 
+/* Cool studio backdrop for catalogue cards: white renders keep their edges against it. */
+@utility bg-stage-cool {
+  background:
+    radial-gradient(55% 40% at 50% 86%, rgb(24 152 208 / 0.09), transparent 72%),
+    radial-gradient(95% 85% at 50% 32%, #f4f7fa 0%, #e8edf2 62%, #dfe6ec 100%);
+}
+
 /* Soft studio floor for transparent product renders. */
 @utility bg-stage {
   background:
@@ -616,6 +623,245 @@
     .map-radar {
       animation: none;
       opacity: 0;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * System film (products page): a pinned stage that plays the three systems as the visitor scrolls.
+   * Beats swap at scroll thresholds with timed transitions (so the frame is crisp whenever scrolling
+   * stops); --beat-p, --film-p, --fill and --loop are scrubbed continuously by the scroll engine.
+   */
+  .film-beat {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease-out-expo);
+  }
+  .film-beat[data-state="active"] {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.5s var(--ease-out-expo) 0.08s;
+  }
+
+  /* Pieces of a scene arrive in sequence (--i) and leave in the direction of travel. */
+  .film-in,
+  .film-fade,
+  .film-render {
+    opacity: 0;
+    transition:
+      opacity 0.3s var(--ease-out-expo),
+      translate 0.45s var(--ease-out-expo),
+      scale 0.45s var(--ease-out-expo),
+      filter 0.3s var(--ease-out-expo);
+  }
+  .film-in {
+    translate: 0 1.6rem;
+  }
+  .film-beat[data-state="after"] .film-in {
+    translate: 0 -1.6rem;
+  }
+  .film-render {
+    scale: 1.12;
+  }
+  .film-beat[data-state="after"] .film-render {
+    scale: 0.88;
+  }
+  .film-beat[data-state="active"] .film-in {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.9s var(--ease-out-expo),
+      translate 1.1s var(--ease-out-expo);
+    transition-delay: calc(0.12s + var(--i, 0) * 0.085s);
+  }
+  .film-beat[data-state="active"] .film-fade {
+    opacity: 1;
+    transition: opacity 1.2s var(--ease-out-expo);
+    transition-delay: calc(0.2s + var(--i, 0) * 0.085s);
+  }
+  .film-beat[data-state="active"] .film-render {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 1s var(--ease-out-expo),
+      scale 1.5s var(--ease-out-expo),
+      filter 1.1s var(--ease-out-expo);
+    transition-delay: calc(0.15s + var(--i, 0) * 0.11s);
+  }
+  /* Renders focus in from a blur on wide screens (kept off phones to save their GPUs). */
+  @media (min-width: 64rem) {
+    .film-render {
+      filter: blur(12px);
+    }
+    .film-beat[data-state="active"] .film-render {
+      filter: none;
+    }
+  }
+
+  /* Scrubbed motion: a slow push-in on the lead, supporting products drifting outward. */
+  .film-drift {
+    scale: calc(1 + var(--beat-p, 0) * 0.07);
+  }
+  .film-drift-out {
+    translate: calc(var(--dx, 0px) * var(--beat-p, 0)) calc(var(--dy, 0px) * var(--beat-p, 0));
+  }
+  .film-air {
+    translate: calc(var(--film-p, 0) * -12%) 0;
+  }
+  /* Scrubbed layers are composited, so scrolling moves pixels instead of repainting the stage. */
+  .film-air {
+    will-change: translate;
+  }
+  /* In the film the air travels with the scroll; flowing dashes would re-rasterise it every frame. */
+  .film-air .airflow-path {
+    animation: none;
+  }
+  .film-beat[data-state="active"] .film-drift {
+    will-change: scale;
+  }
+  .film-beat[data-state="active"] .film-drift-out {
+    will-change: translate;
+  }
+  .film-float {
+    animation: float 7s ease-in-out infinite;
+  }
+  .film-ring {
+    animation: sweep 60s linear infinite;
+  }
+  /* Loops in scenes that aren't playing stand still. */
+  .film-beat:not([data-state="active"]) :is(.film-float, .film-ring),
+  .film-beat:not([data-state="active"]) .film-cue::after {
+    animation-play-state: paused;
+  }
+  .film-spoke {
+    stroke: rgb(255 255 255 / 0.16);
+    stroke-width: 1px;
+    stroke-dasharray: 3 6;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 0.4s ease;
+  }
+  .film-spoke.is-hot {
+    stroke: rgb(122 200 236 / 0.85);
+  }
+
+  /* The light moves with the story: each system gets its own key light. */
+  .film-glow {
+    translate: -50% -50%;
+    transition:
+      translate 2.2s var(--ease-out-expo),
+      opacity 1.6s var(--ease-out-expo);
+  }
+  .film[data-act="0"] .film-glow-a {
+    translate: -22% -66%;
+  }
+  .film[data-act="1"] .film-glow-a {
+    translate: -80% -36%;
+  }
+  .film[data-act="2"] .film-glow-a {
+    translate: -50% -80%;
+  }
+  .film[data-act="0"] .film-glow-b {
+    translate: -92% -24%;
+  }
+  .film[data-act="1"] .film-glow-b {
+    translate: -10% -74%;
+  }
+  .film[data-act="2"] .film-glow-b {
+    translate: -50% -14%;
+  }
+
+  /* Scrubber: fill and loop are scrubbed; it stays out of the way until the opening plays. */
+  .film-fill {
+    transform-origin: left center;
+    scale: var(--fill, 0) 1;
+    will-change: scale;
+  }
+  .film-loop {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--loop, 0));
+  }
+  .film-loop-head {
+    opacity: clamp(0, (var(--loop, 0) - 0.85) * 7, 1);
+  }
+  .film-scrubber {
+    transition:
+      opacity 0.6s var(--ease-out-expo),
+      translate 0.8s var(--ease-out-expo),
+      visibility 0s;
+  }
+  .film[data-kind="pre"] .film-scrubber {
+    opacity: 0;
+    translate: 0 1.5rem;
+    visibility: hidden;
+    transition-delay: 0s, 0s, 0.6s;
+  }
+  .film[data-kind="opening"] .film-scrubber {
+    opacity: 0.55;
+  }
+
+  /* "Scroll" cue: a dot rolling down a mouse outline. */
+  .film-cue::after {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    width: 3px;
+    height: 6px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--color-brand-300);
+    animation: film-cue 1.8s var(--ease-out-expo) infinite;
+  }
+  @keyframes film-cue {
+    from {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(0.85rem);
+    }
+  }
+
+  /* The phone action bar steps aside while the film is pinned. */
+  html[data-film] .quick-bar {
+    translate: 0 150% !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition-property: translate, opacity, visibility !important;
+    transition-delay: 0s, 0s, 0.5s !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .film-in,
+    .film-render,
+    .film-beat[data-state="after"] .film-in,
+    .film-beat[data-state="after"] .film-render,
+    .film-beat[data-state="active"] .film-in,
+    .film-beat[data-state="active"] .film-render {
+      translate: none;
+      scale: none;
+      filter: none;
+    }
+    .film-beat[data-state="active"] :is(.film-in, .film-fade, .film-render) {
+      transition: opacity 0.3s ease;
+      transition-delay: 0s;
+    }
+    .film-drift,
+    .film-drift-out,
+    .film-air {
+      scale: none;
+      translate: none;
+    }
+    .film-float,
+    .film-ring,
+    .film-cue::after {
+      animation: none;
     }
   }
 }

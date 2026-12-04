@@ -5,6 +5,7 @@ import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
+import { SharedSvgDefs } from "@/components/ui/airflow-lines";
 import { site } from "@/content/site";
 
 import "./globals.css";
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main">{children}</main>
         <SiteFooter />
         <MobileActionBar />
+        <SharedSvgDefs />
         <OrganizationJsonLd />
       </body>
     </html>

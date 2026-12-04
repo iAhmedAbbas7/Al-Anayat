@@ -547,23 +547,27 @@ export const productFamilies = [
   {
     slug: "air-handling",
     name: "Air Handling & Humidification",
+    shortName: "Air Handling",
     summary:
       "Air washers, package A/C units, diffusers, dampers and ducting that condition and distribute air across the mill.",
   },
   {
     slug: "fans",
     name: "Industrial Fans",
+    shortName: "Fans",
     summary: "Axial, radial and material-transport fans engineered for efficiency at every duty.",
   },
   {
     slug: "filtration",
     name: "Filtration & Waste Collection",
+    shortName: "Filtration",
     summary:
       "Rotary filters, separators, compactors and balers that capture lint, dust and fibre at the source.",
   },
   {
     slug: "controls",
     name: "Controls & Automation",
+    shortName: "Controls",
     summary:
       "AURA 5.0, HMIs, PLC panels and precision instruments that keep conditions on target.",
   },

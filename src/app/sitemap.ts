@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { routes } from "@/content/navigation";
 import { site } from "@/content/site";
 
 /** Date the site content was last revised. A fixed value keeps the sitemap fully static. */
@@ -13,6 +14,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: CONTENT_REVISED,
       changeFrequency: "monthly",
       priority: 1,
+    },
+    {
+      url: `${site.url}${routes.products}`,
+      lastModified: CONTENT_REVISED,
+      changeFrequency: "monthly",
+      priority: 0.9,
     },
   ];
 }

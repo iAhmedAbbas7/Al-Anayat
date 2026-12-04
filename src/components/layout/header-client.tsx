@@ -3,10 +3,12 @@
 import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle, Phone, Plus } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -51,7 +53,28 @@ const PLAIN_LINKS = [
 ] as const;
 
 const navItem =
-  "inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[0.9rem] font-medium text-steel-200 transition-colors hover:bg-white/[0.06] hover:text-white";
+  "relative inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[0.9rem] font-medium text-steel-200 transition-colors after:pointer-events-none after:absolute after:bottom-0.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-brand-400 after:opacity-0 after:transition-opacity after:duration-300 hover:bg-white/[0.06] hover:text-white";
+/** Marks the section of the site the visitor is in. */
+const navCurrent = "text-white after:opacity-100";
+
+const subscribeNoop = () => () => {};
+
+/**
+ * The current pathname once hydrated, `null` before. Unbuilt routes are served from the prerendered
+ * not-found page, so reading the path during render there would not match the server HTML.
+ */
+function useCurrentPath(): string | null {
+  const pathname = usePathname();
+  const hydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+  return hydrated ? pathname : null;
+}
+
+const isWithin = (path: string | null, href: string) =>
+  path !== null && (path === href || path.startsWith(`${href}/`));
 
 export function HeaderClient({ menus }: { menus: HeaderMenus }) {
   const [scrolled, setScrolled] = useState(false);
@@ -63,6 +86,7 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
   const pressPointer = useRef("");
   const [drawer, setDrawer] = useState<DrawerState>("closed");
   const drawerTimer = useRef<number | undefined>(undefined);
+  const currentPath = useCurrentPath();
 
   useEffect(() => () => window.clearTimeout(drawerTimer.current), []);
 
@@ -176,7 +200,11 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
                     pressPointer.current = "";
                   }}
                   onPointerEnter={hoverOpen(key)}
-                  className={cn(navItem, openMenu === key && "bg-white/[0.08] text-white")}
+                  className={cn(
+                    navItem,
+                    isWithin(currentPath, menus[key].all.href) && navCurrent,
+                    openMenu === key && "bg-white/[0.08] text-white",
+                  )}
                 >
                   {menus[key].label}
                   <ChevronDown
@@ -188,7 +216,12 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
             ))}
             {PLAIN_LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} onPointerEnter={hoverOpen(null)} className={navItem}>
+                <Link
+                  href={link.href}
+                  onPointerEnter={hoverOpen(null)}
+                  aria-current={isWithin(currentPath, link.href) ? "page" : undefined}
+                  className={cn(navItem, isWithin(currentPath, link.href) && navCurrent)}
+                >
                   {link.label}
                 </Link>
               </li>
@@ -224,7 +257,13 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
         </div>
       </div>
 
-      <MobileDrawer dialogRef={dialogRef} menus={menus} state={drawer} onClose={closeDrawer} />
+      <MobileDrawer
+        dialogRef={dialogRef}
+        menus={menus}
+        state={drawer}
+        currentPath={currentPath}
+        onClose={closeDrawer}
+      />
     </header>
   );
 }
@@ -314,11 +353,13 @@ function MobileDrawer({
   dialogRef,
   menus,
   state,
+  currentPath,
   onClose,
 }: {
   dialogRef: RefObject<HTMLDialogElement | null>;
   menus: HeaderMenus;
   state: DrawerState;
+  currentPath: string | null;
   /** Animated close (also used for Escape and link taps). */
   onClose: () => void;
 }) {
@@ -370,7 +411,12 @@ function MobileDrawer({
                 >
                   <span className="flex items-baseline gap-4">
                     <span className="font-mono text-xs text-brand-300">{pad(index + 1)}</span>
-                    <span className="font-display text-[1.85rem] leading-none font-semibold tracking-tight [font-stretch:110%]">
+                    <span
+                      className={cn(
+                        "font-display text-[1.85rem] leading-none font-semibold tracking-tight [font-stretch:110%]",
+                        isWithin(currentPath, menus[key].all.href) && "text-brand-300",
+                      )}
+                    >
                       {menus[key].label}
                     </span>
                   </span>
@@ -428,10 +474,15 @@ function MobileDrawer({
               className="mobile-menu-item border-b border-white/10"
               style={stagger(MENU_KEYS.length + index)}
             >
-              <Link href={link.href} onClick={onClose} className="group flex items-center justify-between gap-4 py-5">
+              <Link
+                href={link.href}
+                onClick={onClose}
+                aria-current={isWithin(currentPath, link.href) ? "page" : undefined}
+                className="group flex items-center justify-between gap-4 py-5"
+              >
                 <span className="flex items-baseline gap-4">
                   <span className="font-mono text-xs text-brand-300">{pad(MENU_KEYS.length + index + 1)}</span>
-                  <span className="font-display text-[1.85rem] leading-none font-semibold tracking-tight [font-stretch:110%]">
+                  <span className="font-display text-[1.85rem] leading-none font-semibold tracking-tight [font-stretch:110%] group-aria-[current=page]:text-brand-300">
                     {link.label}
                   </span>
                 </span>

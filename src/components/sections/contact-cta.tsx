@@ -28,9 +28,13 @@ const CHANNELS: readonly { icon: LucideIcon; label: string; value: string; href:
 const delay = (ms: number) => ({ ["--reveal-delay" as string]: `${ms}ms` }) as CSSProperties;
 const pad = (value: number) => String(value).padStart(2, "0");
 
-export function ContactCta() {
+/**
+ * Closing call to action shared by every page. Pages stay mounted (hidden) after navigation, so each
+ * page passes its own heading id to keep ids unique in the document.
+ */
+export function ContactCta({ titleId = "cta-title" }: { titleId?: string }) {
   return (
-    <section aria-labelledby="cta-title" className="bg-canvas px-3 pt-4 pb-3 sm:px-4 sm:pb-4">
+    <section aria-labelledby={titleId} className="bg-canvas px-3 pt-4 pb-3 sm:px-4 sm:pb-4">
       <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink-950 text-white sm:rounded-[2.5rem]">
         <div aria-hidden className="absolute inset-0 -z-10">
           <div className="bg-grid-dark absolute inset-0 [mask-image:radial-gradient(ellipse_75%_70%_at_30%_30%,black,transparent)]" />
@@ -45,7 +49,7 @@ export function ContactCta() {
               Start a project
             </Eyebrow>
             <h2
-              id="cta-title"
+              id={titleId}
               className="reveal reveal-words mt-6 font-display text-[clamp(2.5rem,1.3rem+3.8vw,5.1rem)] leading-[1.01] font-semibold tracking-[-0.04em] text-balance [font-stretch:112%]"
             >
               <SplitWords segments={HEADLINE} />
