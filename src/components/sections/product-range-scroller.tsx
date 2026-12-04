@@ -192,6 +192,7 @@ function RangeCard({ product, code }: { product: RangeProduct; code: string }) {
   return (
     <Link
       href={product.href}
+      prefetch
       className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.03] transition-[border-color,background-color,box-shadow] duration-500 ease-out-expo hover:border-brand-400/40 hover:bg-white/[0.05] hover:shadow-[0_30px_60px_-30px_rgb(24_152_208/0.45)]"
     >
       <div className="relative flex aspect-[16/11] items-center justify-center overflow-hidden bg-[radial-gradient(65%_60%_at_50%_45%,rgb(63_176_226/0.2),transparent_72%)] p-9">

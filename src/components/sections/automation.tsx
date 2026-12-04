@@ -97,7 +97,7 @@ export function Automation() {
           description="AURA 5.0 connects Al-Anayat humidification and ventilation systems to one intelligent control layer — PLC automation, precision instruments and live data, working as a single system."
         />
         <div className="reveal mt-8 flex justify-center" style={delay(120)}>
-          <ButtonLink href={routes.product(aura.slug)} variant="outlineDark">
+          <ButtonLink href={routes.product(aura.slug)} prefetch variant="outlineDark">
             Discover AURA 5.0
             <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover/button:translate-x-0.5" />
           </ButtonLink>

@@ -174,6 +174,7 @@ export function Company() {
                     <p className="text-sm leading-relaxed text-pretty text-steel-700">{pillar.body}</p>
                     <Link
                       href={routes.product(product.slug)}
+                      prefetch
                       className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-semibold text-brand-700 hover:text-brand-800"
                     >
                       {product.name}

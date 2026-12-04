@@ -55,6 +55,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // In-page anchors scroll smoothly; route changes jump straight to the new page's top.
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} antialiased`}
     >
       <body className="min-h-dvh">

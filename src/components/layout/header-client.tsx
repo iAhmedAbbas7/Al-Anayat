@@ -53,9 +53,9 @@ const PLAIN_LINKS = [
 ] as const;
 
 const navItem =
-  "relative inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[0.9rem] font-medium text-steel-200 transition-colors after:pointer-events-none after:absolute after:bottom-0.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-brand-400 after:opacity-0 after:transition-opacity after:duration-300 hover:bg-white/[0.06] hover:text-white";
+  "inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[0.9rem] font-medium text-steel-200 transition-colors hover:bg-white/[0.06] hover:text-white";
 /** Marks the section of the site the visitor is in. */
-const navCurrent = "text-white after:opacity-100";
+const navCurrent = "text-white";
 
 const subscribeNoop = () => () => {};
 

@@ -867,6 +867,109 @@
 }
 
 @layer components {
+  /* Product page hero: the render focuses in on its stage, inside a slowly turning ring. */
+  .product-stage-in {
+    animation: stage-in 1.5s var(--ease-out-expo) 280ms backwards;
+  }
+  @keyframes stage-in {
+    from {
+      opacity: 0;
+      scale: 0.9;
+      filter: blur(10px);
+    }
+  }
+  .product-ring {
+    animation: sweep 90s linear infinite;
+  }
+
+  /*
+   * Product page system route: once revealed, stations appear in turn (--d), the line fills up to
+   * this product's station, and the loop's return path sweeps back from the last station.
+   */
+  .route.is-revealed {
+    animation: none;
+  }
+  .route-node {
+    transition:
+      opacity 0.6s ease,
+      scale 0.9s var(--ease-out-expo);
+    transition-delay: var(--d, 0ms);
+  }
+  .route-seg {
+    transform-origin: top;
+    transition: scale 0.9s var(--ease-out-expo);
+    transition-delay: calc(var(--d, 0ms) + 250ms);
+  }
+  .route-copy {
+    transition:
+      opacity 0.8s var(--ease-out-expo),
+      translate 1s var(--ease-out-expo);
+    transition-delay: calc(var(--d, 0ms) + 150ms);
+  }
+  .route-arc {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.6s var(--ease-out-expo);
+    transition-delay: var(--d, 0ms);
+  }
+  .reveal-ready .route:not(.is-revealed) .route-node {
+    opacity: 0;
+    scale: 0.4;
+  }
+  .reveal-ready .route:not(.is-revealed) .route-seg {
+    scale: 1 0;
+  }
+  .reveal-ready .route:not(.is-revealed) .route-copy {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+  .reveal-ready .route:not(.is-revealed) .route-arc {
+    clip-path: inset(0 0 0 100%);
+  }
+  @media (min-width: 64rem) {
+    .route-seg {
+      transform-origin: left;
+    }
+    .reveal-ready .route:not(.is-revealed) .route-seg {
+      scale: 0 1;
+    }
+  }
+  .route-ring {
+    animation: sweep 60s linear infinite;
+  }
+  .route-pulse {
+    animation: route-pulse 2.8s var(--ease-out-expo) infinite;
+  }
+  @keyframes route-pulse {
+    from {
+      opacity: 0.7;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 1.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-stage-in,
+    .product-ring,
+    .route-ring,
+    .route-pulse {
+      animation: none;
+    }
+    .route-pulse {
+      opacity: 0;
+    }
+    .route-node,
+    .route-seg,
+    .route-copy,
+    .route-arc {
+      transition: none;
+    }
+  }
+}
+
+@layer components {
   /* Underline that draws in from the left on hover/focus (footer and inline links). */
   .link-draw {
     background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;

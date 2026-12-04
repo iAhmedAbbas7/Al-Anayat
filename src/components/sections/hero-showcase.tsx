@@ -112,6 +112,7 @@ export function HeroShowcase({ slides }: { slides: readonly HeroSlide[] }) {
         </div>
         <Link
           href={current.href}
+          prefetch
           className="group inline-flex shrink-0 items-center gap-1.5 self-start text-sm font-medium text-brand-300 transition-colors hover:text-white sm:self-auto"
         >
           View product

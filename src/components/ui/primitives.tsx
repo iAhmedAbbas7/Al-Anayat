@@ -98,6 +98,7 @@ export function ButtonLink({
   href,
   variant = "primary",
   size = "md",
+  prefetch,
   className,
   children,
   ...props
@@ -105,6 +106,8 @@ export function ButtonLink({
   href: string;
   variant?: ButtonVariant;
   size?: keyof typeof buttonSizes;
+  /** Internal links only: `true` loads the destination page itself ahead of the click. */
+  prefetch?: boolean;
 }) {
   const classes = cn(
     "group/button inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-300 ease-out-expo active:scale-[0.98]",
@@ -115,7 +118,7 @@ export function ButtonLink({
 
   if (href.startsWith("/")) {
     return (
-      <Link href={href} className={classes} {...props}>
+      <Link href={href} prefetch={prefetch} className={classes} {...props}>
         {children}
       </Link>
     );

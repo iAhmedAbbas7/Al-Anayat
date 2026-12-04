@@ -240,6 +240,7 @@ export function SystemFilm({ acts }: { acts: readonly FilmAct[] }) {
   return (
     <section
       ref={sectionRef}
+      id="how-it-fits"
       aria-labelledby="system-title"
       className="relative bg-ink-950 text-white [--film-unit:58svh] lg:[--film-unit:42svh]"
       style={{ height: `calc(100svh + ${timeline.weight} * var(--film-unit))` }}
@@ -426,6 +427,7 @@ function StageScene({ act, stage, index }: { act: FilmAct; stage: FilmStage; ind
               <li key={product.slug} className="min-w-0 lg:border-b lg:border-white/10">
                 <Link
                   href={product.href}
+                  prefetch
                   onMouseEnter={() => setHot(product.slug)}
                   onMouseLeave={() => setHot(null)}
                   onFocus={() => setHot(product.slug)}
