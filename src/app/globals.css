@@ -867,6 +867,683 @@
 }
 
 @layer components {
+  /*
+   * Industry film: a section drawing of the mill (see MillFilm). `data-zone` on `.mill` names the
+   * beat's job: its equipment lights up (--on), its air moves (--run) and its labels show (--tag).
+   * The opening lights every job at once. Strokes keep their width at any zoom.
+   */
+  .mill [data-z] {
+    --on: 0;
+    --tag: 0;
+    --run: paused;
+  }
+  .mill[data-zone="all"] [data-z] {
+    --on: 1;
+    --run: running;
+  }
+  .mill[data-zone="condition"] [data-z="condition"],
+  .mill[data-zone="water"] [data-z="water"],
+  .mill[data-zone="distribute"] [data-z="distribute"],
+  .mill[data-zone="convey"] [data-z="convey"],
+  .mill[data-zone="extract"] [data-z="extract"],
+  .mill[data-zone="filter"] [data-z="filter"],
+  .mill[data-zone="bale"] [data-z="bale"],
+  .mill[data-zone="compact"] [data-z="compact"],
+  .mill[data-zone="control"] [data-z="control"] {
+    --on: 1;
+    --tag: 1;
+    --run: running;
+  }
+
+  .mill-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mill-svg :is(path, rect, circle) {
+    vector-effect: non-scaling-stroke;
+  }
+  .mill-shell {
+    stroke: var(--color-steel-400);
+    stroke-width: 1.25px;
+  }
+  .mill-ground {
+    stroke: var(--color-steel-500);
+    stroke-width: 1.75px;
+  }
+  .mill-glass {
+    stroke: var(--color-brand-200);
+    stroke-width: 2.5px;
+  }
+  .mill-ceiling {
+    stroke: var(--color-steel-300);
+    stroke-width: 1px;
+    stroke-dasharray: 2 5;
+  }
+  .mill-machine {
+    fill: var(--color-canvas);
+    stroke: var(--color-steel-400);
+    stroke-width: 1px;
+  }
+  /* Material lying in the mill, such as a gin yard's heap of seed cotton. */
+  .mill-cotton {
+    fill: white;
+    stroke: var(--color-steel-300);
+    stroke-width: 1px;
+  }
+
+  .mill-part,
+  .mill-part-line,
+  .mill-dot {
+    transition:
+      fill 0.8s var(--ease-out-expo),
+      stroke 0.8s var(--ease-out-expo);
+  }
+  .mill-part {
+    fill: color-mix(in oklab, var(--color-brand-50) calc(var(--on) * 100%), white);
+    stroke: color-mix(in oklab, var(--color-brand-600) calc(var(--on) * 100%), var(--color-steel-300));
+    stroke-width: 1.25px;
+  }
+  .mill-part-line {
+    stroke: color-mix(in oklab, var(--color-brand-500) calc(var(--on) * 100%), var(--color-steel-300));
+    stroke-width: 1px;
+  }
+  .mill-dot {
+    fill: color-mix(in oklab, var(--color-brand-500) calc(var(--on) * 100%), var(--color-steel-300));
+    stroke: none;
+  }
+
+  /* Air on the move: beads stream along each path while its job plays. */
+  .mill-flow {
+    stroke: var(--color-brand-500);
+    stroke-width: 2.5px;
+    stroke-dasharray: 0.01 9;
+    opacity: var(--on);
+    animation: mill-flow 0.55s linear infinite;
+    animation-play-state: var(--run);
+    transition: opacity 0.6s var(--ease-out-expo);
+  }
+  .mill-signal {
+    stroke-width: 1.5px;
+    stroke-dasharray: 3 6;
+  }
+  @keyframes mill-flow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+  .mill-pulse {
+    stroke: var(--color-brand-400);
+    stroke-width: 1px;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mill-pulse 2.2s var(--ease-out-expo) infinite;
+    animation-play-state: var(--run);
+  }
+  @keyframes mill-pulse {
+    from {
+      opacity: calc(var(--on) * 0.8);
+      scale: 0.5;
+    }
+    to {
+      opacity: 0;
+      scale: 2.4;
+    }
+  }
+
+  /* Labels: a leader and pin in the drawing, the label itself in HTML so it stays crisp at any zoom. */
+  .mill-leader {
+    stroke: var(--color-brand-600);
+    stroke-width: 1px;
+    opacity: var(--tag);
+    transition: opacity 0.4s var(--ease-out-expo);
+    transition-delay: calc(var(--tag) * (0.55s + var(--i, 0) * 0.09s));
+  }
+  .mill-leader > path,
+  .mill-tag > span {
+    opacity: var(--seen, 1);
+    transition: opacity 0.3s ease;
+  }
+  .mill-pin {
+    stroke-width: 5px;
+  }
+  .mill-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: calc((var(--tx) - var(--vb-x, 0)) * var(--cam-z, 1) * 1px)
+      calc((var(--ty) - var(--vb-y, 0)) * var(--cam-z, 1) * 1px);
+    opacity: var(--tag);
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease-out-expo);
+    transition-delay: calc(var(--tag) * (0.6s + var(--i, 0) * 0.09s));
+  }
+  .mill:not([data-cam]) .mill-tag {
+    visibility: hidden;
+  }
+  .mill-tag > span {
+    display: block;
+    translate: var(--shift, 0px) -50%;
+    padding: 0.32rem 0.5rem;
+    border: 1px solid var(--color-brand-200);
+    border-radius: 0.375rem;
+    background: white;
+    box-shadow: 0 8px 18px -10px rgb(13 101 145 / 0.45);
+    color: var(--color-brand-800);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  /* On `transform`, not in the `translate` above: the CSS build reduces calc(var() - 100%) there to -100%. */
+  .mill-tag[data-align="end"] > span {
+    transform: translateX(-100%);
+  }
+
+  /* Departments along the floor: a constant type size at any zoom, hidden when they would collide. */
+  .mill-dims {
+    stroke: var(--color-steel-300);
+    stroke-width: 1px;
+  }
+  .mill-dims text {
+    fill: var(--color-steel-500);
+    stroke: none;
+    font-family: var(--font-mono);
+    font-size: calc(8.5px / var(--cam-z, 1));
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: clamp(0, (var(--cam-z, 1) - 0.8) * 8, 1);
+  }
+
+  /* Progress bar: each job's segment fills in turn. */
+  .mill-seg {
+    transform-origin: left center;
+    scale: clamp(0, var(--fill, 0) * var(--count, 1) - var(--n, 0), 1) 1;
+    will-change: scale;
+  }
+  .mill-film .film-cue::after {
+    background: var(--color-brand-500);
+  }
+
+  /*
+   * Lead-equipment deck: the sheet on top flicks off the deck (the other way when going back) and
+   * the next one's drawing settles in: the machine, then its centre lines, then the notes.
+   */
+  .sheet[data-state="idle"] {
+    visibility: hidden;
+  }
+  .sheet[data-state="active"] {
+    z-index: 2;
+  }
+  .sheet[data-state="leaving"] {
+    z-index: 3;
+    animation: sheet-leave 0.7s cubic-bezier(0.55, 0, 0.8, 0.25) forwards;
+  }
+  .sheet[data-state="leaving"][data-dir="-1"] {
+    animation-name: sheet-leave-back;
+  }
+  @keyframes sheet-leave {
+    to {
+      translate: -10% 5%;
+      rotate: -5deg;
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-leave-back {
+    to {
+      translate: 10% 5%;
+      rotate: 5deg;
+      opacity: 0;
+    }
+  }
+  .sheet[data-state="active"] .sheet-figure {
+    animation: sheet-figure 1.1s var(--ease-out-expo) 0.1s both;
+  }
+  @keyframes sheet-figure {
+    from {
+      opacity: 0;
+      scale: 0.94;
+      translate: 0 1rem;
+    }
+  }
+  /* Centre lines, long dash and dot, as drawn through a part. */
+  .sheet-centre {
+    background: repeating-linear-gradient(
+      90deg,
+      currentColor 0 12px,
+      transparent 12px 16px,
+      currentColor 16px 18px,
+      transparent 18px 22px
+    );
+  }
+  .sheet-centre[data-axis="y"] {
+    background: repeating-linear-gradient(
+      180deg,
+      currentColor 0 12px,
+      transparent 12px 16px,
+      currentColor 16px 18px,
+      transparent 18px 22px
+    );
+  }
+  .sheet[data-state="active"] .sheet-centre {
+    animation: sheet-centre-x 1.2s var(--ease-out-expo) 0.4s both;
+  }
+  .sheet[data-state="active"] .sheet-centre[data-axis="y"] {
+    animation-name: sheet-centre-y;
+  }
+  @keyframes sheet-centre-x {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes sheet-centre-y {
+    from {
+      scale: 1 0;
+    }
+  }
+  .sheet[data-state="active"] .sheet-in {
+    animation: sheet-in 0.9s var(--ease-out-expo) both;
+    animation-delay: calc(0.22s + var(--i, 0) * 0.06s);
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mill-flow,
+    .mill-pulse {
+      animation: none;
+    }
+    .mill-tag,
+    .mill-leader {
+      transition-delay: 0s;
+    }
+    .sheet[data-state="leaving"] {
+      animation: none;
+      visibility: hidden;
+    }
+    .sheet[data-state="active"] :is(.sheet-figure, .sheet-centre, .sheet-in) {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Industry hero: a ribbon of air. It unfurls as the page opens, then flows on slowly. Only its
+   * layer moves (a transform), so nothing is repainted while it flows.
+   */
+  /* A size container: the strip's width and travel are measured in its height (cqh). */
+  .ribbon {
+    container-type: size;
+    mask-image: linear-gradient(90deg, transparent, black 18%, black 82%, transparent);
+    animation: ribbon-in 2.4s var(--ease-out-expo) 0.3s both;
+  }
+  .ribbon-flow {
+    will-change: transform;
+    animation: ribbon-flow 60s linear infinite;
+  }
+  .hero-cue {
+    animation: hero-cue 2.4s ease-in-out infinite;
+  }
+  @keyframes ribbon-in {
+    from {
+      opacity: 0;
+      scale: 1 0.2;
+    }
+  }
+  /* From the start position set on the element, one period back, to where it is drawn. */
+  @keyframes ribbon-flow {
+    to {
+      transform: none;
+    }
+  }
+  @keyframes hero-cue {
+    50% {
+      translate: 0 3px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon,
+    .ribbon-flow,
+    .hero-cue {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Fibre to yarn: the material drawn through the departments. Once it is well on screen it draws
+   * on from the first department to the last, and each department's label arrives as it passes.
+   * Hairlines keep their width at any size; the moving air is drawn in drawing units.
+   */
+  .thread-art {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    clip-path: inset(-20%);
+    transition: clip-path 3s cubic-bezier(0.55, 0.05, 0.35, 1);
+  }
+  .reveal-ready .thread:not([data-seen]) .thread-art {
+    clip-path: inset(-20% 100% -20% -20%);
+  }
+  /* On phones the drawing is turned to run down the page: its length becomes the page's height. */
+  .thread-turn {
+    transform: matrix(0, 1, 1, 0, 0, 0);
+    transform-origin: 0 0;
+  }
+  .thread-bounds {
+    stroke: rgb(135 144 147 / 0.3);
+    stroke-width: 1.1;
+    stroke-dasharray: 3 7;
+  }
+  .thread-fibre path {
+    stroke: rgb(8 17 28 / 0.42);
+    stroke-width: 0.9;
+    vector-effect: non-scaling-stroke;
+  }
+  .thread-fibre .thread-tuft {
+    stroke: rgb(8 17 28 / 0.34);
+  }
+  .thread-fibre .thread-waste {
+    stroke: rgb(8 17 28 / 0.32);
+  }
+  .thread-speck {
+    fill: rgb(8 17 28 / 0.3);
+  }
+  .thread-can {
+    fill: var(--color-canvas);
+    stroke: rgb(8 17 28 / 0.35);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .thread-yarn {
+    stroke: var(--color-ink-900);
+    stroke-width: 1.8;
+    vector-effect: non-scaling-stroke;
+  }
+  .thread-twist {
+    stroke: rgb(8 17 28 / 0.55);
+    stroke-width: 0.9;
+    vector-effect: non-scaling-stroke;
+  }
+  .thread-cone {
+    fill: #fff;
+    stroke: rgb(8 17 28 / 0.5);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .thread-winds path {
+    stroke: rgb(8 17 28 / 0.2);
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+  }
+  /* Machines the warp runs through (yarn to fabric): its beam, the size box, cylinders, the cloth roll. */
+  .thread-machine {
+    fill: #fff;
+    stroke: rgb(8 17 28 / 0.45);
+    stroke-width: 1;
+  }
+  .thread-frame {
+    stroke: rgb(8 17 28 / 0.38);
+    stroke-width: 0.9;
+  }
+  .thread-eye {
+    stroke: rgb(8 17 28 / 0.6);
+    stroke-width: 0.9;
+  }
+  .thread-liquid {
+    stroke: rgb(8 17 28 / 0.22);
+    stroke-width: 0.9;
+  }
+  .thread-machine,
+  .thread-machine > *,
+  .thread-frame > *,
+  .thread-lamp > *,
+  .thread-eye,
+  .thread-liquid {
+    vector-effect: non-scaling-stroke;
+  }
+  /* Size on the warp: a band in drawing units, so it scales with the threads' spacing. */
+  .thread-size {
+    stroke: rgb(8 17 28 / 0.08);
+    stroke-width: 3.6;
+  }
+  .thread-lamp {
+    fill: var(--color-brand-50);
+    stroke: var(--color-brand-400);
+    stroke-width: 1;
+  }
+  .thread-light {
+    fill: rgb(24 152 208 / 0.06);
+  }
+  /* Seed cotton to lint (ginning): white locks with their seeds, and the perforated screens of cleaners and condensers. */
+  .thread-lock {
+    fill: #fff;
+    stroke: rgb(8 17 28 / 0.42);
+    stroke-width: 0.9;
+    vector-effect: non-scaling-stroke;
+  }
+  .thread-seed {
+    fill: rgb(8 17 28 / 0.55);
+  }
+  .thread-screen {
+    stroke: rgb(8 17 28 / 0.42);
+    stroke-width: 0.9;
+    stroke-dasharray: 1.5 2.5;
+    vector-effect: non-scaling-stroke;
+  }
+  /*
+   * Outside air to mill air (humidification): the air as streamlines, dusty, then broken up by the
+   * sprays, then washed; and the washer's water.
+   */
+  .thread-stream,
+  .thread-mist,
+  .thread-washed,
+  .thread-water {
+    stroke-width: 0.9;
+    vector-effect: non-scaling-stroke;
+  }
+  .thread-stream {
+    stroke: rgb(8 17 28 / 0.3);
+  }
+  .thread-mist {
+    stroke: rgb(24 152 208 / 0.4);
+    stroke-dasharray: 2 3;
+  }
+  .thread-washed,
+  .thread-water {
+    stroke: rgb(24 152 208 / 0.6);
+  }
+  .thread-drop {
+    fill: rgb(24 152 208 / 0.55);
+  }
+  .thread-air {
+    stroke: rgb(24 152 208 / 0.22);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .thread-air-flow {
+    stroke: var(--color-brand-500);
+    stroke-width: 2.6;
+    stroke-dasharray: 0.1 23.9;
+    animation: thread-flow var(--flow, 12s) linear infinite;
+  }
+  .thread-arrow {
+    stroke: var(--color-brand-500);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+  @keyframes thread-flow {
+    to {
+      stroke-dashoffset: -480;
+    }
+  }
+  .thread-stage {
+    transition:
+      opacity 0.7s ease,
+      translate 0.9s var(--ease-out-expo);
+    transition-delay: calc(0.35s + var(--i, 0) * var(--step, 0.36s));
+  }
+  .reveal-ready .thread:not([data-seen]) .thread-stage {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thread-art,
+    .thread-stage {
+      transition: none;
+    }
+    .thread-air-flow {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Industries film: the industries' process drawings lie end to end, in the order the cotton
+   * travels, with their departments under them. The film moves the chain under a fixed frame (see
+   * IndustriesFilm), a size container every drawing is sized from. In landscape a drawing takes
+   * most of the frame's width, or what its height allows, so its neighbours show at the edges. In
+   * portrait it is drawn `--zoom` times the frame's width and the film pans along it: the frame is
+   * as tall as that drawing and its departments, or shrinks to fit a shorter screen (the drawing
+   * then fits what is left). Until the film places the chain, the first drawing sits where the
+   * film frames it.
+   */
+  .chain-frame {
+    --len: min(80cqw, calc((100cqh - 5.5rem) * 1600 / 340));
+    container-type: size;
+    mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+  }
+  @media (orientation: portrait) {
+    .chain-frame {
+      --zoom: 3.4;
+      --frame-w: calc(100vw - 2.5rem);
+      --len: max(80cqw, calc((100cqh - 5.5rem) * 1600 / 340));
+      height: calc(var(--frame-w) * var(--zoom) * 340 / 1600 + 5.5rem);
+    }
+  }
+  @media (orientation: portrait) and (min-width: 40rem) {
+    .chain-frame {
+      --frame-w: calc(100vw - 4rem);
+    }
+  }
+  @media (orientation: portrait) and (min-width: 48rem) {
+    .chain-frame {
+      --zoom: 2.6;
+      --frame-w: 100vw;
+    }
+  }
+  .chain-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    gap: max(2.5cqw, 2rem);
+    height: 100%;
+    transform: translateX(max(6cqw, calc((100cqw - var(--len)) / 2)));
+    will-change: transform;
+  }
+  .chain-link {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--len);
+    opacity: 0.22;
+    transition: opacity 0.9s var(--ease-out-expo);
+  }
+  .chain-link[data-lit] {
+    opacity: 1;
+  }
+  .chain-link:not([data-lit]) .thread-air-flow {
+    animation-play-state: paused;
+  }
+  /* The departments arrive in turn as their drawing's beat starts, their rule with them. */
+  .chain-stages {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
+    margin-top: 1.5rem;
+    border-top: 1px solid transparent;
+    transition: border-color 0.6s ease;
+  }
+  .chain-link[data-active] .chain-stages {
+    border-color: var(--color-line);
+    transition-delay: 0.3s;
+  }
+  .chain-stage {
+    position: relative;
+    padding: 1.1rem 0.25rem 0;
+    text-align: center;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 0.5s ease,
+      translate 0.8s var(--ease-out-expo);
+  }
+  .chain-link[data-active] .chain-stage {
+    opacity: 1;
+    translate: none;
+    transition-delay: calc(0.35s + var(--i, 0) * 0.07s);
+  }
+  .chain-stage > span {
+    display: block;
+  }
+  .chain-tick {
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    width: 1px;
+    height: 0.625rem;
+    margin-left: -0.5px;
+    background: var(--color-steel-400);
+  }
+  .chain-stage-name {
+    margin-top: 0.375rem;
+    color: var(--color-ink-900);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  @media (min-width: 64rem) {
+    .chain-stage-name {
+      font-size: 0.95rem;
+    }
+  }
+  /* A short landscape screen, such as a phone on its side, has no room for the departments: the drawing takes the frame. */
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .chain-frame {
+      --len: min(80cqw, calc(100cqh * 1600 / 340));
+    }
+    .chain-stages {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chain-stage {
+      transition: none;
+    }
+  }
+}
+
+@layer components {
   /* Product page hero: the render focuses in on its stage, inside a slowly turning ring. */
   .product-stage-in {
     animation: stage-in 1.5s var(--ease-out-expo) 280ms backwards;

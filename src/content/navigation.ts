@@ -20,6 +20,8 @@ export const routes = {
   quote: "/contact#quote",
   /** Quote request with the product pre-selected (read by the contact page's form). */
   productQuote: (slug: string) => `/contact?product=${slug}#quote`,
+  /** Quote request with the industry pre-selected (read by the contact page's form). */
+  industryQuote: (slug: string) => `/contact?industry=${slug}#quote`,
 } as const;
 
 export const mainNav: readonly NavLink[] = [

@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 
 import { catalogue } from "@/content/catalogue";
+import { industryPages } from "@/content/industry-pages";
 import { routes } from "@/content/navigation";
 import { site } from "@/content/site";
 
 /** Date the site content was last revised. A fixed value keeps the sitemap fully static. */
-const CONTENT_REVISED = "2026-12-04";
+const CONTENT_REVISED = "2026-12-05";
 
 /** Only routes that exist are listed; add each page here as it is built. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -30,5 +31,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.8,
       })),
     ),
+    {
+      url: `${site.url}${routes.industries}`,
+      lastModified: CONTENT_REVISED,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    ...industryPages.map((page) => ({
+      url: `${site.url}${routes.industry(page.slug)}`,
+      lastModified: CONTENT_REVISED,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    })),
   ];
 }
