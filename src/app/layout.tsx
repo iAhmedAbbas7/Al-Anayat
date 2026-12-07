@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono } from "next/font/google";
 
 import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,12 +7,8 @@ import { OrganizationJsonLd } from "@/components/seo/json-ld";
 import { SharedSvgDefs } from "@/components/ui/airflow-lines";
 import { site } from "@/content/site";
 
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-/** Wide display face echoing the logo's extended wordmark (variable width axis). */
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 const title = "Al-Anayat Air Engineering — Air Humidification & Waste Collection for Textile Mills";
 
@@ -57,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       // In-page anchors scroll smoothly; route changes jump straight to the new page's top.
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} antialiased`}
+      className={`${fontVariables} antialiased`}
     >
       <body className="min-h-dvh">
         <a

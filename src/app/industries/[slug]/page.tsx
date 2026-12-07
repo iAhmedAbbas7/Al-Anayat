@@ -31,15 +31,23 @@ export function generateStaticParams() {
   return industryPages.map((page) => ({ slug: page.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/industries/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/industries/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const page = getIndustryPage(slug);
-  if (!page) return {};
+  // The not-found screen's title (Next.js adds noindex to it).
+  if (!page) return { title: "Industry not found" };
 
   const title = pageTitle(page);
   const description = `${getIndustry(page.slug).summary} Designed and manufactured in Pakistan by ${site.name}.`;
   const lead = getProduct(page.jobs[0].products[0]);
-  const image = { url: lead.image.src, width: lead.image.width, height: lead.image.height, alt: lead.imageAlt };
+  const image = {
+    url: lead.image.src,
+    width: lead.image.width,
+    height: lead.image.height,
+    alt: lead.imageAlt,
+  };
   return {
     title,
     description,
@@ -85,7 +93,12 @@ export default async function IndustryPageRoute({ params }: PageProps<"/industri
               "@type": "BreadcrumbList",
               itemListElement: [
                 { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-                { "@type": "ListItem", position: 2, name: "Industries", item: `${site.url}${routes.industries}` },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Industries",
+                  item: `${site.url}${routes.industries}`,
+                },
                 { "@type": "ListItem", position: 3, name: industry.name, item: pageUrl },
               ],
             },

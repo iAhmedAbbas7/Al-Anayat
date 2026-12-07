@@ -1,25 +1,27 @@
 import { ArrowLeft, Phone } from "lucide-react";
 import type { Metadata } from "next";
 
-import { AirflowLines } from "@/components/ui/airflow-lines";
-import { ButtonLink, Container, Eyebrow } from "@/components/ui/primitives";
-import { routes } from "@/content/navigation";
+import { StatusScreen } from "@/components/status/status-screen";
+import { ButtonLink } from "@/components/ui/primitives";
+import { routes, sectionLinks } from "@/content/navigation";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = { title: "Page in progress", robots: { index: false } };
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
+/**
+ * Any address the site doesn't have, and any notFound() no segment handles. Sent with every page,
+ * so it stays a Server Component of plain links.
+ */
 export default function NotFound() {
   return (
-    <section className="relative isolate flex min-h-dvh items-center overflow-hidden bg-ink-950 py-32 text-white">
-      <AirflowLines className="-z-10 opacity-50" />
-      <Container className="flex flex-col items-start gap-6">
-        <Eyebrow tone="dark">Coming in the next phase</Eyebrow>
-        <h1 className="type-h2 max-w-3xl text-balance">This page is being re-engineered.</h1>
-        <p className="type-lead max-w-xl text-steel-300">
-          We&apos;re rebuilding every part of the Al-Anayat website. In the meantime, our team is one call
-          away.
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
+    <StatusScreen
+      id="not-found"
+      eyebrow="Error 404"
+      title="This address"
+      highlight="leads nowhere."
+      lead="The page may have moved, or the link may have a typo. Everything we make, and every industry we serve, is one step away."
+      actions={
+        <>
           <ButtonLink href={routes.home} size="lg">
             <ArrowLeft aria-hidden className="size-4" />
             Back to home
@@ -28,8 +30,11 @@ export default function NotFound() {
             <Phone aria-hidden className="size-4" />
             {site.phones[0].display}
           </ButtonLink>
-        </div>
-      </Container>
-    </section>
+        </>
+      }
+      links={sectionLinks}
+      drawing="missing"
+      sheet={{ number: "AA-404", title: "Page not found", status: "Missing" }}
+    />
   );
 }

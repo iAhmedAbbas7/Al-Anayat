@@ -6,7 +6,7 @@ import { RibbonHero } from "@/components/industry/ribbon-hero";
 import { ContactCta } from "@/components/sections/contact-cta";
 import { JsonLd } from "@/components/seo/json-ld";
 import { RevealObserver } from "@/components/ui/reveal-observer";
-import { getIndustry } from "@/content/industries";
+import { getIndustry, journeyRank } from "@/content/industries";
 import { industryPages } from "@/content/industry-pages";
 import { routes } from "@/content/navigation";
 import { site } from "@/content/site";
@@ -30,19 +30,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-/**
- * The order the film plays the industries in: the way cotton travels, gin to spinning mill to
- * weaving hall, then the two systems that serve every mill. An industry page added later plays last.
- */
-const JOURNEY: readonly string[] = ["ginning", "spinning", "weaving", "air-humidification", "waste-collection"];
-const rank = (slug: string) => {
-  const index = JOURNEY.indexOf(slug);
-  return index < 0 ? JOURNEY.length : index;
-};
-
 export default function IndustriesPage() {
   const pageUrl = `${site.url}${routes.industries}`;
-  const pages = [...industryPages].sort((a, b) => rank(a.slug) - rank(b.slug));
+  // The film plays the industries in journey order.
+  const pages = [...industryPages].sort((a, b) => journeyRank(a.slug) - journeyRank(b.slug));
   const chain: ChainIndustry[] = pages.map((page) => {
     const industry = getIndustry(page.slug);
     return {

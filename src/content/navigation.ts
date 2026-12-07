@@ -3,7 +3,7 @@ import { productFamilies } from "./products";
 import type { NavLink } from "./types";
 
 /**
- * Route map for the full site. Routes not built yet resolve to the branded "next phase" page, so
+ * Route map for the full site. Pages not built yet are placeholders in the next-phase design, so
  * navigation is already correct when those pages arrive.
  */
 export const routes = {
@@ -31,6 +31,21 @@ export const mainNav: readonly NavLink[] = [
   { label: "About", href: routes.about },
   { label: "Contact", href: routes.contact },
 ];
+
+/** The main sections with a line each: the way on from a page that can't be shown. */
+export const sectionLinks = [
+  {
+    label: "Products",
+    description: "Air handling, fans, filtration and controls",
+    href: routes.products,
+  },
+  {
+    label: "Industries",
+    description: "Ginning, spinning, weaving and more",
+    href: routes.industries,
+  },
+  { label: "Contact", description: "Request a quote, or call our team", href: routes.contact },
+] as const satisfies readonly NavLink[];
 
 export const industryNav: readonly NavLink[] = industries.map((industry) => ({
   label: industry.name,

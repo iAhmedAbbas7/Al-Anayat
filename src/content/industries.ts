@@ -57,5 +57,23 @@ export function getIndustry(slug: IndustrySlug): Industry {
   return industry;
 }
 
+/**
+ * The order the industries are presented in: the way cotton travels, gin to spinning mill to
+ * weaving hall, then the two systems that serve every mill. An industry added later comes last.
+ */
+const JOURNEY: readonly string[] = [
+  "ginning",
+  "spinning",
+  "weaving",
+  "air-humidification",
+  "waste-collection",
+];
+
+/** Sort key for the journey order: `list.sort((a, b) => journeyRank(a.slug) - journeyRank(b.slug))`. */
+export function journeyRank(slug: string): number {
+  const index = JOURNEY.indexOf(slug);
+  return index < 0 ? JOURNEY.length : index;
+}
+
 /** Sectors served beyond textiles (from the client's company profile). */
 export const otherSectors = ["Power houses", "Paper mills", "Tyre manufacturing"] as const;

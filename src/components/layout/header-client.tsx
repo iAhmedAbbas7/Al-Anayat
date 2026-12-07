@@ -60,8 +60,8 @@ const navCurrent = "text-white";
 const subscribeNoop = () => () => {};
 
 /**
- * The current pathname once hydrated, `null` before. Unbuilt routes are served from the prerendered
- * not-found page, so reading the path during render there would not match the server HTML.
+ * The current pathname once hydrated, `null` before. Unknown addresses are served from the
+ * prerendered not-found page, so reading the path during render there would not match the server HTML.
  */
 function useCurrentPath(): string | null {
   const pathname = usePathname();
@@ -173,7 +173,13 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
         )}
       >
         <Link href={routes.home} className="shrink-0 rounded-md" aria-label={`${site.name} — home`}>
-          <Image src={logo} alt={site.name} className="h-8 w-auto sm:h-9 lg:h-10" sizes="240px" preload />
+          <Image
+            src={logo}
+            alt={site.name}
+            className="h-8 w-auto sm:h-9 lg:h-10"
+            sizes="240px"
+            preload
+          />
         </Link>
 
         <nav aria-label="Main" className="relative hidden lg:block">
@@ -209,7 +215,10 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
                   {menus[key].label}
                   <ChevronDown
                     aria-hidden
-                    className={cn("size-3.5 transition-transform duration-300", openMenu === key && "rotate-180")}
+                    className={cn(
+                      "size-3.5 transition-transform duration-300",
+                      openMenu === key && "rotate-180",
+                    )}
                   />
                 </button>
               </li>
@@ -229,7 +238,12 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
           </ul>
 
           {openMenu ? (
-            <MenuPanel key={openMenu} id={`nav-panel-${openMenu}`} group={menus[openMenu]} onNavigate={closeMenus} />
+            <MenuPanel
+              key={openMenu}
+              id={`nav-panel-${openMenu}`}
+              group={menus[openMenu]}
+              onNavigate={closeMenus}
+            />
           ) : null}
         </nav>
 
@@ -276,7 +290,15 @@ const CORNERS = [
 ] as const;
 
 /** Minimal dropdown: category names on the left, a live product preview on the right. */
-function MenuPanel({ id, group, onNavigate }: { id: string; group: MenuGroup; onNavigate: () => void }) {
+function MenuPanel({
+  id,
+  group,
+  onNavigate,
+}: {
+  id: string;
+  group: MenuGroup;
+  onNavigate: () => void;
+}) {
   const [active, setActive] = useState(0);
 
   return (
@@ -380,7 +402,7 @@ function MobileDrawer({
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-48 -right-40 size-[34rem] rounded-full bg-[radial-gradient(circle,rgb(24_152_208/0.3),transparent_65%)]" />
-        <div className="bg-grid-dark absolute inset-0 [mask-image:radial-gradient(ellipse_90%_55%_at_85%_0%,black,transparent)]" />
+        <div className="absolute inset-0 bg-grid-dark [mask-image:radial-gradient(ellipse_90%_55%_at_85%_0%,black,transparent)]" />
       </div>
 
       <div className="relative flex h-18 shrink-0 items-center justify-between px-5 sm:px-8">
@@ -396,12 +418,19 @@ function MobileDrawer({
         </button>
       </div>
 
-      <nav aria-label="Mobile" className="relative flex-1 overflow-y-auto px-5 pt-2 pb-8 [scrollbar-width:none] sm:px-8">
+      <nav
+        aria-label="Mobile"
+        className="relative flex-1 [scrollbar-width:none] overflow-y-auto px-5 pt-2 pb-8 sm:px-8"
+      >
         <ul className="flex flex-col">
           {MENU_KEYS.map((key, index) => {
             const isOpen = expanded === key;
             return (
-              <li key={key} className="mobile-menu-item border-b border-white/10" style={stagger(index)}>
+              <li
+                key={key}
+                className="mobile-menu-item border-b border-white/10"
+                style={stagger(index)}
+              >
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -446,9 +475,16 @@ function MobileDrawer({
                             className="flex h-full flex-col gap-2.5 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5 transition-colors hover:border-brand-400/40"
                           >
                             <span className="flex aspect-[4/3] items-center justify-center rounded-xl bg-[radial-gradient(circle_at_50%_45%,rgb(63_176_226/0.22),transparent_70%)] p-2.5">
-                              <Image src={item.image} alt="" sizes="10rem" className="h-auto max-h-full w-auto max-w-full object-contain" />
+                              <Image
+                                src={item.image}
+                                alt=""
+                                sizes="10rem"
+                                className="h-auto max-h-full w-auto max-w-full object-contain"
+                              />
                             </span>
-                            <span className="px-1 pb-1 text-[0.8rem] leading-snug font-medium text-steel-200">{item.label}</span>
+                            <span className="px-1 pb-1 text-[0.8rem] leading-snug font-medium text-steel-200">
+                              {item.label}
+                            </span>
                           </Link>
                         </li>
                       ))}
@@ -481,7 +517,9 @@ function MobileDrawer({
                 className="group flex items-center justify-between gap-4 py-5"
               >
                 <span className="flex items-baseline gap-4">
-                  <span className="font-mono text-xs text-brand-300">{pad(MENU_KEYS.length + index + 1)}</span>
+                  <span className="font-mono text-xs text-brand-300">
+                    {pad(MENU_KEYS.length + index + 1)}
+                  </span>
                   <span className="font-display text-[1.85rem] leading-none font-semibold tracking-tight [font-stretch:110%] group-aria-[current=page]:text-brand-300">
                     {link.label}
                   </span>
@@ -499,7 +537,10 @@ function MobileDrawer({
           className="mobile-menu-item mt-8 grid grid-cols-2 gap-2.5"
           style={stagger(MENU_KEYS.length + PLAIN_LINKS.length)}
         >
-          <a href={site.phones[0].href} className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+          <a
+            href={site.phones[0].href}
+            className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+          >
             <Phone aria-hidden className="size-4 text-brand-300" />
             <span className="mt-4 text-[0.7rem] text-steel-500">Call sales</span>
             <span className="mt-0.5 text-sm font-medium">{site.phones[0].display}</span>

@@ -8,7 +8,7 @@ import { site } from "@/content/site";
 /** Date the site content was last revised. A fixed value keeps the sitemap fully static. */
 const CONTENT_REVISED = "2026-12-05";
 
-/** Only routes that exist are listed; add each page here as it is built. */
+/** Only finished pages are listed (placeholders are not); add each page here as it is built. */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
@@ -43,5 +43,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.85,
     })),
+    {
+      url: `${site.url}${routes.about}`,
+      lastModified: CONTENT_REVISED,
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
+    {
+      url: `${site.url}${routes.contact}`,
+      lastModified: CONTENT_REVISED,
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
   ];
 }

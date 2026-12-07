@@ -31,7 +31,10 @@ export const site = {
       name: "Head Office",
       city: "Okara",
       region: "Punjab",
+      street: "Main G.T. Road, Chungi No. 6",
       address: "Main G.T. Road, Chungi No. 6, Okara, Punjab, Pakistan",
+      /** The city's coordinates (for distances), not the office's exact position. */
+      coordinates: { lat: 30.8138, lon: 73.4534 },
       mapUrl:
         "https://www.google.com/maps/search/?api=1&query=Main+G.T.+Road+Chungi+No.+6+Okara+Pakistan",
     },
@@ -39,7 +42,9 @@ export const site = {
       name: "Karachi Office",
       city: "Karachi",
       region: "Sindh",
+      street: "A/10 Muslim Surti Society, near CP 2, Malir Cantt",
       address: "A/10 Muslim Surti Society, near CP 2, Malir Cantt, Karachi, Pakistan",
+      coordinates: { lat: 24.8607, lon: 67.0011 },
       mapUrl:
         "https://www.google.com/maps/search/?api=1&query=Muslim+Surti+Society+Malir+Cantt+Karachi",
     },

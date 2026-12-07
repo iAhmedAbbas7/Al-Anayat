@@ -1,6 +1,7 @@
 import { site } from "@/content/site";
 
-type JsonLdValue = string | number | boolean | null | JsonLdValue[] | { [key: string]: JsonLdValue };
+type JsonLdValue =
+  string | number | boolean | null | JsonLdValue[] | { [key: string]: JsonLdValue };
 
 /** Serialises structured data safely: `<` is escaped so the payload can never close the script tag. */
 export function JsonLd({ data }: { data: Record<string, JsonLdValue> }) {
@@ -35,7 +36,7 @@ export function OrganizationJsonLd() {
             telephone: site.phones[0].href.replace("tel:", ""),
             address: {
               "@type": "PostalAddress",
-              streetAddress: "Main G.T. Road, Chungi No. 6",
+              streetAddress: headOffice.street,
               addressLocality: headOffice.city,
               addressRegion: headOffice.region,
               addressCountry: "PK",
@@ -45,7 +46,7 @@ export function OrganizationJsonLd() {
               name: `${site.shortName} ${office.name}`,
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "A/10 Muslim Surti Society, near CP 2, Malir Cantt",
+                streetAddress: office.street,
                 addressLocality: office.city,
                 addressRegion: office.region,
                 addressCountry: "PK",

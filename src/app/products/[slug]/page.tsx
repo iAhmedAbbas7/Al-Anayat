@@ -23,13 +23,18 @@ export const ensureStatic = "navigation";
 export const instant = false;
 
 export function generateStaticParams() {
-  return catalogue.flatMap((chapter) => chapter.entries.map((entry) => ({ slug: entry.product.slug })));
+  return catalogue.flatMap((chapter) =>
+    chapter.entries.map((entry) => ({ slug: entry.product.slug })),
+  );
 }
 
-export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const entry = getCatalogueEntry(slug);
-  if (!entry) return {};
+  // The not-found screen's title (Next.js adds noindex to it).
+  if (!entry) return { title: "Product not found" };
 
   const { product } = entry;
   const description = `${product.summary} Designed and manufactured in Pakistan by ${site.name}.`;
@@ -75,7 +80,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               "@type": "BreadcrumbList",
               itemListElement: [
                 { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-                { "@type": "ListItem", position: 2, name: "Products", item: `${site.url}${routes.products}` },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Products",
+                  item: `${site.url}${routes.products}`,
+                },
                 { "@type": "ListItem", position: 3, name: product.name, item: pageUrl },
               ],
             },

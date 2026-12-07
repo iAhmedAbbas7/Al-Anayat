@@ -5,27 +5,13 @@ import { clients } from "@/content/clients";
 import { projects } from "@/content/projects";
 import type { Client } from "@/content/types";
 import { cn } from "@/lib/cn";
+import { opticalSize, type LogoSlot } from "@/lib/optical-size";
 
-/** Target visual area (px²) and bounds used to optically balance logos of very different shapes. */
-const LOGO_AREA = 4400;
-const MAX_WIDTH = 168;
-const MAX_HEIGHT = 50;
-/** Never enlarge a source logo beyond this factor (avoids soft, upscaled artwork). */
-const MAX_UPSCALE = 1.25;
-
-/**
- * Optical sizing: equal-area scaling so a 9:1 wordmark and a square emblem carry similar weight,
- * clamped to the slot and to the source resolution.
- */
-function opticalSize({ width, height }: { width: number; height: number }) {
-  const ratio = width / height;
-  let displayHeight = Math.sqrt(LOGO_AREA / ratio);
-  displayHeight = Math.min(displayHeight, MAX_HEIGHT, MAX_WIDTH / ratio, height * MAX_UPSCALE);
-  return { width: Math.round(displayHeight * ratio), height: Math.round(displayHeight) };
-}
+/** The marquee's slot, in which logos of very different shapes are optically balanced. */
+const LOGO_SLOT: LogoSlot = { area: 4400, maxWidth: 168, maxHeight: 50, maxUpscale: 1.25 };
 
 function LogoItem({ client, decorative = false }: { client: Client; decorative?: boolean }) {
-  const size = opticalSize(client.logo);
+  const size = opticalSize(client.logo, LOGO_SLOT);
   return (
     <li className="flex h-16 shrink-0 items-center justify-center px-7 sm:px-10">
       <Image
@@ -78,7 +64,9 @@ export function ClientMarquee() {
           >
             Trusted by {clients.length}+ of Pakistan&apos;s leading textile mills.
           </h2>
-          <p className="mt-3 text-sm text-steel-600">{projects.length} reference projects and counting.</p>
+          <p className="mt-3 text-sm text-steel-600">
+            {projects.length} reference projects and counting.
+          </p>
         </div>
         <div className="-mx-5 flex flex-col gap-4 sm:-mx-8 lg:col-span-9 lg:mx-0 lg:pl-4">
           <MarqueeRow items={clients.slice(0, half)} />
