@@ -1,8 +1,18 @@
 import type { ClientSlug } from "./clients";
-import type { Project, Testimonial } from "./types";
+import type { Project, ProjectScope, Testimonial } from "./types";
 
 /** A reference project whose client slug (when present) must match a known client logo. */
 export type ProjectEntry = Project & { readonly clientSlug?: ClientSlug };
+
+/** What each kind of work is called wherever a project's scope is listed. */
+export const scopeLabels: Record<ProjectScope, string> = {
+  humidification: "Humidification",
+  "energy-saving-fans": "Energy-saving fans",
+  filtration: "Filtration",
+  "power-house": "Power house",
+  "ac-upgrade": "A/C upgrade",
+  automation: "PLC automation",
+};
 
 /**
  * Reference projects exactly as published on the client's "Typical Case" page (grammar normalised).

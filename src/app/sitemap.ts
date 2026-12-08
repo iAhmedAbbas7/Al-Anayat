@@ -6,7 +6,7 @@ import { routes } from "@/content/navigation";
 import { site } from "@/content/site";
 
 /** Date the site content was last revised. A fixed value keeps the sitemap fully static. */
-const CONTENT_REVISED = "2026-12-05";
+const CONTENT_REVISED = "2026-12-08";
 
 /** Only finished pages are listed (placeholders are not); add each page here as it is built. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -43,6 +43,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.85,
     })),
+    {
+      url: `${site.url}${routes.projects}`,
+      lastModified: CONTENT_REVISED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
     {
       url: `${site.url}${routes.about}`,
       lastModified: CONTENT_REVISED,

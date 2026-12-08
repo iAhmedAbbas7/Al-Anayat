@@ -7,18 +7,9 @@ import { ButtonLink, Container, SectionHeading } from "@/components/ui/primitive
 import { getClient, type ClientSlug } from "@/content/clients";
 import { routes } from "@/content/navigation";
 import { getProduct } from "@/content/products";
-import { projects, type ProjectEntry } from "@/content/projects";
+import { projects, scopeLabels, type ProjectEntry } from "@/content/projects";
 import type { ProjectScope } from "@/content/types";
 import { cn } from "@/lib/cn";
-
-const SCOPE_LABEL: Record<ProjectScope, string> = {
-  humidification: "Humidification",
-  "energy-saving-fans": "Energy-saving fans",
-  filtration: "Filtration",
-  "power-house": "Power house",
-  "ac-upgrade": "A/C upgrade",
-  automation: "PLC automation",
-};
 
 type Tone = "light" | "dark";
 
@@ -69,7 +60,7 @@ function ScopeTags({ scopes, tone = "light" }: { scopes: readonly ProjectScope[]
             tone === "dark" ? "border border-white/15 text-steel-200" : "border border-line bg-canvas text-steel-700",
           )}
         >
-          {SCOPE_LABEL[scope]}
+          {scopeLabels[scope]}
         </li>
       ))}
     </ul>
