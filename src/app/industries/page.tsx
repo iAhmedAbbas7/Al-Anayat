@@ -1,40 +1,22 @@
 import type { Metadata } from "next";
 
-import { industryDrawings } from "@/components/industry/drawings";
+import { PageShell } from "@/components/layout/page-shell";
 import { IndustriesFilm, type ChainIndustry } from "@/components/industry/industries-film";
 import { RibbonHero } from "@/components/industry/ribbon-hero";
 import { ContactCta } from "@/components/sections/contact-cta";
-import { JsonLd } from "@/components/seo/json-ld";
-import { RevealObserver } from "@/components/ui/reveal-observer";
+import { itemList, organization, webPageGraph } from "@/components/seo/json-ld";
 import { getIndustry, journeyRank } from "@/content/industries";
 import { industryPages } from "@/content/industry-pages";
-import { routes } from "@/content/navigation";
-import { site } from "@/content/site";
+import { pages } from "@/content/pages";
+import { routes } from "@/content/routes";
+import { pageMetadata } from "@/lib/metadata";
 
-const title = "Industries: Air Engineering for Textile Mills";
-const description =
-  "Air engineering for ginning, spinning and weaving mills, from humidification plants to waste collection, designed and manufactured in Pakistan by Al-Anayat.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: routes.industries },
-  openGraph: {
-    type: "website",
-    url: routes.industries,
-    siteName: site.name,
-    locale: "en_PK",
-    title,
-    description,
-  },
-  twitter: { card: "summary_large_image", title, description },
-};
+export const metadata: Metadata = pageMetadata(pages.industries, routes.industries);
 
 export default function IndustriesPage() {
-  const pageUrl = `${site.url}${routes.industries}`;
-  // The film plays the industries in journey order.
-  const pages = [...industryPages].sort((a, b) => journeyRank(a.slug) - journeyRank(b.slug));
-  const chain: ChainIndustry[] = pages.map((page) => {
+  const copy = pages.industries;
+  const journey = [...industryPages].sort((a, b) => journeyRank(a.slug) - journeyRank(b.slug));
+  const chain: ChainIndustry[] = journey.map((page) => {
     const industry = getIndustry(page.slug);
     return {
       slug: page.slug,
@@ -48,53 +30,24 @@ export default function IndustriesPage() {
       href: routes.industry(page.slug),
     };
   });
-  const drawings = pages.map((page) => {
-    const { Process } = industryDrawings[page.slug];
-    return <Process key={page.slug} />;
-  });
-
   return (
-    <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-                { "@type": "ListItem", position: 2, name: "Industries", item: pageUrl },
-              ],
-            },
-            {
-              "@type": "CollectionPage",
-              "@id": `${pageUrl}#webpage`,
-              url: pageUrl,
-              name: title,
-              description,
-              isPartOf: { "@id": `${site.url}/#website` },
-              about: { "@id": `${site.url}/#organization` },
-              mainEntity: {
-                "@type": "ItemList",
-                numberOfItems: chain.length,
-                itemListElement: chain.map((industry, index) => ({
-                  "@type": "ListItem",
-                  position: index + 1,
-                  name: industry.name,
-                  url: `${site.url}${industry.href}`,
-                })),
-              },
-            },
-          ],
-        }}
-      />
+    <PageShell
+      graph={webPageGraph(
+        "CollectionPage",
+        copy,
+        [{ name: "Industries", path: routes.industries }],
+        {
+          about: organization,
+          mainEntity: itemList(
+            chain.map((industry) => ({ name: industry.name, path: industry.href })),
+          ),
+        },
+      )}
+    >
       <RibbonHero
         id="industries"
         trail={[{ label: "Industries" }]}
-        kicker="Industries we serve"
-        title="Air engineering for"
-        highlight="textile mills."
-        lead="Humidification, waste collection, filtration and control for ginning, spinning and weaving mills, designed, manufactured and commissioned by Al-Anayat."
+        copy={copy}
         quote={routes.quote}
         whatsapp="Hello Al-Anayat, I'd like to talk to an engineer about air engineering for our mill."
         next="industries-film"
@@ -108,11 +61,8 @@ export default function IndustriesPage() {
             "Cotton is ginned, spun and woven, and every mill on the way needs its air engineered. Scroll to follow it, then the systems that serve them all.",
         }}
         industries={chain}
-        drawings={drawings}
       />
       <ContactCta titleId="industries-cta-title" />
-      {/* Mounted in the page (not the layout) so it only runs once this content has hydrated. */}
-      <RevealObserver />
-    </>
+    </PageShell>
   );
 }

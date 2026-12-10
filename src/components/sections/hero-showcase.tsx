@@ -1,11 +1,15 @@
 "use client";
 
-import { ArrowUpRight, Pause, Play } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { useState, type FocusEvent, type PointerEvent } from "react";
+import { useState } from "react";
 
+import { CornerMarks } from "@/components/ui/corner-marks";
+import { LinkArrow } from "@/components/ui/link-arrow";
+import { PlayPauseIcon } from "@/components/ui/play-pause-icon";
+import { useInteractionPause } from "@/hooks/use-interaction-pause";
 import { cn } from "@/lib/cn";
+import { twoDigits } from "@/lib/format";
 
 export interface HeroSlide {
   slug: string;
@@ -18,50 +22,34 @@ export interface HeroSlide {
 }
 
 const SLIDE_DURATION = "7s";
-const CORNERS = [
-  "top-4 left-4 border-t border-l",
-  "top-4 right-4 border-t border-r",
-  "bottom-4 left-4 border-b border-l",
-  "bottom-4 right-4 border-b border-r",
-] as const;
+const LEAD_IMAGE = { preload: true } as const;
+const QUEUED_IMAGE = { loading: "eager", fetchPriority: "low" } as const;
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
-/**
- * Accessible auto-advancing showcase (WAI-ARIA carousel pattern). The active progress bar's CSS
- * animation drives advancement, so pausing (hover, focus, or the pause button) is exact, and
- * `prefers-reduced-motion` disables auto-advance entirely.
- */
 export function HeroShowcase({ slides }: { slides: readonly HeroSlide[] }) {
   const [active, setActive] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
-  const [interacting, setInteracting] = useState(false);
+  const [interacting, pauseHandlers] = useInteractionPause();
   const paused = userPaused || interacting;
   const current = slides[active];
 
   const advance = () => setActive((index) => (index + 1) % slides.length);
-  const onPointerEnter = (event: PointerEvent) => {
-    if (event.pointerType === "mouse") setInteracting(true);
-  };
-  const onBlur = (event: FocusEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInteracting(false);
-  };
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Featured Al-Anayat systems"
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={() => setInteracting(false)}
-      onFocus={() => setInteracting(true)}
-      onBlur={onBlur}
+      {...pauseHandlers}
     >
-      <div className="relative aspect-[6/5] overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(70%_62%_at_50%_40%,rgb(63_176_226/0.17),transparent_72%),linear-gradient(180deg,rgb(255_255_255/0.06),rgb(255_255_255/0.015))] sm:rounded-[2rem]">
-        {CORNERS.map((corner) => (
-          <span key={corner} aria-hidden className={cn("absolute size-5 border-brand-400/50", corner)} />
-        ))}
-        <div aria-hidden className="absolute inset-x-10 top-[76%] h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-        <div aria-hidden className="absolute bottom-[17%] left-1/2 h-10 w-[58%] -translate-x-1/2 rounded-[100%] bg-black/60 blur-2xl" />
+      <div className="relative aspect-6/5 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(70%_62%_at_50%_40%,rgb(63_176_226/0.17),transparent_72%),linear-gradient(180deg,rgb(255_255_255/0.06),rgb(255_255_255/0.015))] sm:rounded-4xl">
+        <CornerMarks inset={4} className="size-5 border-brand-400/50" />
+        <div
+          aria-hidden
+          className="absolute inset-x-10 top-[76%] h-px bg-linear-to-r from-transparent via-white/15 to-transparent"
+        />
+        <div
+          aria-hidden
+          className="absolute bottom-[17%] left-1/2 h-10 w-[58%] -translate-x-1/2 rounded-[100%] bg-black/60 blur-2xl"
+        />
 
         {slides.map((slide, index) => (
           <div
@@ -77,9 +65,9 @@ export function HeroShowcase({ slides }: { slides: readonly HeroSlide[] }) {
             )}
           >
             <Image
+              {...(index === 0 ? LEAD_IMAGE : QUEUED_IMAGE)}
               src={slide.image}
               alt={slide.imageAlt}
-              preload={index === 0}
               sizes="(min-width: 1024px) 40rem, 92vw"
               className="h-full w-full object-contain drop-shadow-[0_36px_36px_rgb(0_0_0/0.5)]"
             />
@@ -88,7 +76,8 @@ export function HeroShowcase({ slides }: { slides: readonly HeroSlide[] }) {
 
         <div className="absolute inset-x-0 top-0 flex items-center justify-between px-6 pt-5 font-mono text-[0.68rem] tracking-[0.14em] uppercase sm:px-8 sm:pt-7">
           <span className="text-brand-300">
-            {pad(active + 1)} <span className="text-steel-500">/ {pad(slides.length)}</span>
+            {twoDigits(active + 1)}{" "}
+            <span className="text-steel-500">/ {twoDigits(slides.length)}</span>
           </span>
           <span className="text-steel-400">{current.category}</span>
         </div>
@@ -106,7 +95,9 @@ export function HeroShowcase({ slides }: { slides: readonly HeroSlide[] }) {
               )}
             >
               <p className="type-h3 text-white">{slide.name}</p>
-              <p className="mt-1.5 font-mono text-xs leading-relaxed text-steel-400">{slide.spec}</p>
+              <p className="mt-1.5 font-mono text-xs leading-relaxed text-steel-400">
+                {slide.spec}
+              </p>
             </div>
           ))}
         </div>
@@ -116,7 +107,7 @@ export function HeroShowcase({ slides }: { slides: readonly HeroSlide[] }) {
           className="group inline-flex shrink-0 items-center gap-1.5 self-start text-sm font-medium text-brand-300 transition-colors hover:text-white sm:self-auto"
         >
           View product
-          <ArrowUpRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <LinkArrow direction="out" group="link" />
         </Link>
       </div>
 
@@ -137,7 +128,7 @@ export function HeroShowcase({ slides }: { slides: readonly HeroSlide[] }) {
                   className="hero-progress absolute inset-0 rounded-full bg-brand-400"
                   data-state={index < active ? "done" : index === active ? "active" : "idle"}
                   data-paused={paused}
-                  style={{ ["--slide-duration" as string]: SLIDE_DURATION }}
+                  style={{ "--slide-duration": SLIDE_DURATION }}
                   onAnimationEnd={index === active ? advance : undefined}
                 />
               </span>
@@ -150,7 +141,7 @@ export function HeroShowcase({ slides }: { slides: readonly HeroSlide[] }) {
           aria-label={userPaused ? "Play slideshow" : "Pause slideshow"}
           className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-steel-300 transition-colors hover:border-white/30 hover:text-white"
         >
-          {userPaused ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}
+          <PlayPauseIcon paused={userPaused} />
         </button>
       </div>
     </section>

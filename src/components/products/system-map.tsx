@@ -1,4 +1,4 @@
-import { routes } from "@/content/navigation";
+import { routes } from "@/content/routes";
 import { getProduct, type ProductSlug } from "@/content/products";
 import { systems } from "@/content/systems";
 
@@ -15,11 +15,13 @@ function toFilmProduct(slug: ProductSlug): FilmProduct {
   };
 }
 
-/** Server half of "How it fits together": shapes plain, serialisable data for the film. */
 export function SystemMap() {
   const acts: FilmAct[] = systems.map(({ stages, ...system }) => ({
     ...system,
-    stages: stages.map(({ products, ...stage }) => ({ ...stage, products: products.map(toFilmProduct) })),
+    stages: stages.map(({ products, ...stage }) => ({
+      ...stage,
+      products: products.map(toFilmProduct),
+    })),
   }));
   return <SystemFilm acts={acts} />;
 }

@@ -9,16 +9,21 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
 
-import logo from "@/assets/images/brand/logo.webp";
+import { BrandLogo } from "@/components/layout/brand-logo";
+import { CornerMarks } from "@/components/ui/corner-marks";
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { ButtonLink } from "@/components/ui/primitives";
-import { routes } from "@/content/navigation";
+import { routes } from "@/content/routes";
 import { site } from "@/content/site";
+import { useScrolledPast } from "@/hooks/use-scrolled-past";
 import { cn } from "@/lib/cn";
+import { twoDigits } from "@/lib/format";
+import { prefersReducedMotion, stagger } from "@/lib/motion";
 
 interface MenuItem {
   slug: string;
@@ -41,7 +46,6 @@ export interface HeaderMenus {
 type MenuKey = keyof HeaderMenus;
 type DrawerState = "closed" | "open" | "closing";
 
-/** Matches the .mobile-menu exit transition in globals.css. */
 const DRAWER_EXIT_MS = 320;
 
 const MENU_KEYS: readonly MenuKey[] = ["products", "industries"];
@@ -53,16 +57,11 @@ const PLAIN_LINKS = [
 ] as const;
 
 const navItem =
-  "inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[0.9rem] font-medium text-steel-200 transition-colors hover:bg-white/[0.06] hover:text-white";
-/** Marks the section of the site the visitor is in. */
+  "inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[0.9rem] font-medium text-steel-200 transition-colors hover:bg-white/6 hover:text-white";
 const navCurrent = "text-white";
 
 const subscribeNoop = () => () => {};
 
-/**
- * The current pathname once hydrated, `null` before. Unknown addresses are served from the
- * prerendered not-found page, so reading the path during render there would not match the server HTML.
- */
 function useCurrentPath(): string | null {
   const pathname = usePathname();
   const hydrated = useSyncExternalStore(
@@ -77,12 +76,11 @@ const isWithin = (path: string | null, href: string) =>
   path !== null && (path === href || path.startsWith(`${href}/`));
 
 export function HeaderClient({ menus }: { menus: HeaderMenus }) {
-  const [scrolled, setScrolled] = useState(false);
+  const scrolled = useScrolledPast(() => 24);
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
-  /** Pointer type of the press behind the last trigger click ("" for keyboard activation). */
   const pressPointer = useRef("");
   const [drawer, setDrawer] = useState<DrawerState>("closed");
   const drawerTimer = useRef<number | undefined>(undefined);
@@ -95,14 +93,13 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
     if (!dialog) return;
     window.clearTimeout(drawerTimer.current);
     if (!dialog.open) dialog.showModal();
-    // Let the closed styles paint for one frame so the entry transition runs in every browser.
     requestAnimationFrame(() => requestAnimationFrame(() => setDrawer("open")));
   };
 
   const closeDrawer = () => {
     const dialog = dialogRef.current;
     if (!dialog?.open) return;
-    const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const instant = prefersReducedMotion();
     setDrawer("closing");
     window.clearTimeout(drawerTimer.current);
     drawerTimer.current = window.setTimeout(
@@ -113,13 +110,6 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
       instant ? 0 : DRAWER_EXIT_MS,
     );
   };
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -173,13 +163,7 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
         )}
       >
         <Link href={routes.home} className="shrink-0 rounded-md" aria-label={`${site.name} — home`}>
-          <Image
-            src={logo}
-            alt={site.name}
-            className="h-8 w-auto sm:h-9 lg:h-10"
-            sizes="240px"
-            preload
-          />
+          <BrandLogo loading="eager" />
         </Link>
 
         <nav aria-label="Main" className="relative hidden lg:block">
@@ -195,8 +179,6 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
                     pressPointer.current = event.pointerType;
                   }}
                   onClick={() => {
-                    // A mouse click lands right after hover has opened the panel, so it keeps it
-                    // open; keyboard and touch activation toggle.
                     if (pressPointer.current === "mouse") {
                       cancelClose();
                       setOpenMenu(key);
@@ -209,7 +191,7 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
                   className={cn(
                     navItem,
                     isWithin(currentPath, menus[key].all.href) && navCurrent,
-                    openMenu === key && "bg-white/[0.08] text-white",
+                    openMenu === key && "bg-white/8 text-white",
                   )}
                 >
                   {menus[key].label}
@@ -250,15 +232,12 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
         <div className="flex items-center gap-2">
           <ButtonLink href={routes.quote} className="hidden sm:inline-flex">
             Request a quote
-            <ArrowUpRight
-              aria-hidden
-              className="size-4 transition-transform duration-300 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5"
-            />
+            <LinkArrow direction="out" />
           </ButtonLink>
           <button
             type="button"
             onClick={openDrawer}
-            className="group inline-flex size-11 flex-col items-center justify-center gap-[5px] rounded-full border border-white/15 bg-white/5 transition-colors hover:bg-white/10 lg:hidden"
+            className="group inline-flex size-11 flex-col items-center justify-center gap-1.25 rounded-full border border-white/15 bg-white/5 transition-colors hover:bg-white/10 lg:hidden"
             aria-label="Open menu"
             aria-haspopup="dialog"
           >
@@ -282,14 +261,6 @@ export function HeaderClient({ menus }: { menus: HeaderMenus }) {
   );
 }
 
-const CORNERS = [
-  "top-3 left-3 border-t border-l",
-  "top-3 right-3 border-t border-r",
-  "bottom-3 left-3 border-b border-l",
-  "bottom-3 right-3 border-b border-r",
-] as const;
-
-/** Minimal dropdown: category names on the left, a live product preview on the right. */
 function MenuPanel({
   id,
   group,
@@ -302,8 +273,8 @@ function MenuPanel({
   const [active, setActive] = useState(0);
 
   return (
-    <div id={id} className="absolute top-full left-1/2 w-[42rem] -translate-x-1/2 pt-4">
-      <div className="grid grid-cols-[1fr_1.05fr] gap-2 rounded-[1.5rem] border border-white/10 bg-ink-900/95 p-2 shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl transition-[opacity,translate] duration-300 ease-out-expo starting:-translate-y-1.5 starting:opacity-0">
+    <div id={id} className="absolute top-full left-1/2 w-2xl -translate-x-1/2 pt-4">
+      <div className="grid grid-cols-[1fr_1.05fr] gap-2 rounded-3xl border border-white/10 bg-ink-900/95 p-2 shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl transition-[opacity,translate] duration-300 ease-out-expo starting:-translate-y-1.5 starting:opacity-0">
         <ul className="flex flex-col p-1.5">
           {group.items.map((item, index) => (
             <li key={item.slug}>
@@ -314,14 +285,14 @@ function MenuPanel({
                 onFocus={() => setActive(index)}
                 className={cn(
                   "flex items-center justify-between gap-4 rounded-xl px-4 py-3.5 text-[0.95rem] font-medium transition-colors duration-200",
-                  index === active ? "bg-white/[0.07] text-white" : "text-steel-300",
+                  index === active ? "bg-white/7 text-white" : "text-steel-300",
                 )}
               >
                 {item.label}
                 <ArrowRight
                   aria-hidden
                   className={cn(
-                    "size-4 shrink-0 text-brand-300 transition-[opacity,translate] duration-300",
+                    "size-4 text-brand-300 transition-[opacity,translate] duration-300",
                     index === active ? "translate-x-0 opacity-100" : "-translate-x-1.5 opacity-0",
                   )}
                 />
@@ -344,9 +315,7 @@ function MenuPanel({
           aria-hidden
           className="relative min-h-72 overflow-hidden rounded-[1.1rem] border border-white/10 bg-[radial-gradient(70%_65%_at_50%_42%,rgb(63_176_226/0.2),transparent_72%),linear-gradient(180deg,rgb(255_255_255/0.06),rgb(255_255_255/0.015))]"
         >
-          {CORNERS.map((corner) => (
-            <span key={corner} className={cn("absolute size-4 border-brand-400/50", corner)} />
-          ))}
+          <CornerMarks inset={3} className="size-4 border-brand-400/50" />
           {group.items.map((item, index) => (
             <Image
               key={item.slug}
@@ -368,8 +337,55 @@ function MenuPanel({
   );
 }
 
-const pad = (value: number) => String(value).padStart(2, "0");
-const stagger = (index: number) => ({ ["--i" as string]: index }) as CSSProperties;
+function MenuLabel({
+  number,
+  label,
+  className,
+}: {
+  number: number;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <span className="flex items-baseline gap-4">
+      <span className="font-mono text-xs text-brand-300">{twoDigits(number)}</span>
+      <span
+        className={cn(
+          "font-display text-[1.85rem] leading-none font-semibold tracking-tight font-stretch-110%",
+          className,
+        )}
+      >
+        {label}
+      </span>
+    </span>
+  );
+}
+
+function ContactTile({
+  href,
+  external = false,
+  icon,
+  label,
+  value,
+}: {
+  href: string;
+  external?: boolean;
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="flex flex-col rounded-2xl border border-white/10 bg-white/4 p-4"
+    >
+      {icon}
+      <span className="mt-4 text-[0.7rem] text-steel-500">{label}</span>
+      <span className="mt-0.5 text-sm font-medium">{value}</span>
+    </a>
+  );
+}
 
 function MobileDrawer({
   dialogRef,
@@ -382,7 +398,6 @@ function MobileDrawer({
   menus: HeaderMenus;
   state: DrawerState;
   currentPath: string | null;
-  /** Animated close (also used for Escape and link taps). */
   onClose: () => void;
 }) {
   const [expanded, setExpanded] = useState<MenuKey | null>(null);
@@ -393,7 +408,6 @@ function MobileDrawer({
       aria-label="Site menu"
       data-state={state}
       onCancel={(event) => {
-        // Escape: run the animated close instead of the instant native one.
         event.preventDefault();
         onClose();
       }}
@@ -401,12 +415,12 @@ function MobileDrawer({
       className="mobile-menu fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-ink-950 p-0 text-white backdrop:bg-transparent open:flex open:flex-col"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-48 -right-40 size-[34rem] rounded-full bg-[radial-gradient(circle,rgb(24_152_208/0.3),transparent_65%)]" />
-        <div className="absolute inset-0 bg-grid-dark [mask-image:radial-gradient(ellipse_90%_55%_at_85%_0%,black,transparent)]" />
+        <div className="absolute -top-48 -right-40 size-136 rounded-full bg-[radial-gradient(circle,rgb(24_152_208/0.3),transparent_65%)]" />
+        <div className="absolute inset-0 bg-grid-dark mask-[radial-gradient(ellipse_90%_55%_at_85%_0%,black,transparent)]" />
       </div>
 
       <div className="relative flex h-18 shrink-0 items-center justify-between px-5 sm:px-8">
-        <Image src={logo} alt="" className="h-8 w-auto sm:h-9" sizes="240px" />
+        <BrandLogo decorative className="h-8 w-auto sm:h-9" />
         <button
           type="button"
           onClick={onClose}
@@ -420,7 +434,7 @@ function MobileDrawer({
 
       <nav
         aria-label="Mobile"
-        className="relative flex-1 [scrollbar-width:none] overflow-y-auto px-5 pt-2 pb-8 sm:px-8"
+        className="relative flex-1 scrollbar-none overflow-y-auto px-5 pt-2 pb-8 sm:px-8"
       >
         <ul className="flex flex-col">
           {MENU_KEYS.map((key, index) => {
@@ -438,17 +452,13 @@ function MobileDrawer({
                   onClick={() => setExpanded(isOpen ? null : key)}
                   className="flex w-full items-center justify-between gap-4 py-5 text-left"
                 >
-                  <span className="flex items-baseline gap-4">
-                    <span className="font-mono text-xs text-brand-300">{pad(index + 1)}</span>
-                    <span
-                      className={cn(
-                        "font-display text-[1.85rem] leading-none font-semibold tracking-tight [font-stretch:110%]",
-                        isWithin(currentPath, menus[key].all.href) && "text-brand-300",
-                      )}
-                    >
-                      {menus[key].label}
-                    </span>
-                  </span>
+                  <MenuLabel
+                    number={index + 1}
+                    label={menus[key].label}
+                    className={
+                      isWithin(currentPath, menus[key].all.href) ? "text-brand-300" : undefined
+                    }
+                  />
                   <span
                     className={cn(
                       "flex size-9 shrink-0 items-center justify-center rounded-full border transition-[rotate,background-color,border-color] duration-500 ease-out-expo",
@@ -472,9 +482,9 @@ function MobileDrawer({
                           <Link
                             href={item.href}
                             onClick={onClose}
-                            className="flex h-full flex-col gap-2.5 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5 transition-colors hover:border-brand-400/40"
+                            className="flex h-full flex-col gap-2.5 rounded-2xl border border-white/10 bg-white/4 p-2.5 transition-colors hover:border-brand-400/40"
                           >
-                            <span className="flex aspect-[4/3] items-center justify-center rounded-xl bg-[radial-gradient(circle_at_50%_45%,rgb(63_176_226/0.22),transparent_70%)] p-2.5">
+                            <span className="flex aspect-4/3 items-center justify-center rounded-xl bg-[radial-gradient(circle_at_50%_45%,rgb(63_176_226/0.22),transparent_70%)] p-2.5">
                               <Image
                                 src={item.image}
                                 alt=""
@@ -516,14 +526,11 @@ function MobileDrawer({
                 aria-current={isWithin(currentPath, link.href) ? "page" : undefined}
                 className="group flex items-center justify-between gap-4 py-5"
               >
-                <span className="flex items-baseline gap-4">
-                  <span className="font-mono text-xs text-brand-300">
-                    {pad(MENU_KEYS.length + index + 1)}
-                  </span>
-                  <span className="font-display text-[1.85rem] leading-none font-semibold tracking-tight [font-stretch:110%] group-aria-[current=page]:text-brand-300">
-                    {link.label}
-                  </span>
-                </span>
+                <MenuLabel
+                  number={MENU_KEYS.length + index + 1}
+                  label={link.label}
+                  className="group-aria-[current=page]:text-brand-300"
+                />
                 <ArrowUpRight
                   aria-hidden
                   className="size-5 text-steel-500 transition-[rotate,color] duration-300 group-hover:rotate-45 group-hover:text-white"
@@ -537,24 +544,19 @@ function MobileDrawer({
           className="mobile-menu-item mt-8 grid grid-cols-2 gap-2.5"
           style={stagger(MENU_KEYS.length + PLAIN_LINKS.length)}
         >
-          <a
+          <ContactTile
             href={site.phones[0].href}
-            className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-4"
-          >
-            <Phone aria-hidden className="size-4 text-brand-300" />
-            <span className="mt-4 text-[0.7rem] text-steel-500">Call sales</span>
-            <span className="mt-0.5 text-sm font-medium">{site.phones[0].display}</span>
-          </a>
-          <a
+            icon={<Phone aria-hidden className="size-4 text-brand-300" />}
+            label="Call sales"
+            value={site.phones[0].display}
+          />
+          <ContactTile
             href={site.whatsapp.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-4"
-          >
-            <MessageCircle aria-hidden className="size-4 text-[#4ade80]" />
-            <span className="mt-4 text-[0.7rem] text-steel-500">WhatsApp</span>
-            <span className="mt-0.5 text-sm font-medium">Message us</span>
-          </a>
+            external
+            icon={<MessageCircle aria-hidden className="size-4 text-whatsapp-400" />}
+            label="WhatsApp"
+            value="Message us"
+          />
         </div>
       </nav>
 

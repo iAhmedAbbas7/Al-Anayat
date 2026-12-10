@@ -3,15 +3,12 @@ import type { Metadata } from "next";
 
 import { StatusScreen } from "@/components/status/status-screen";
 import { ButtonLink } from "@/components/ui/primitives";
-import { routes, sectionLinks } from "@/content/navigation";
+import { sectionLinks } from "@/content/navigation";
+import { routes } from "@/content/routes";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
+export const metadata: Metadata = { title: "Page not found" };
 
-/**
- * Any address the site doesn't have, and any notFound() no segment handles. Sent with every page,
- * so it stays a Server Component of plain links.
- */
 export default function NotFound() {
   return (
     <StatusScreen

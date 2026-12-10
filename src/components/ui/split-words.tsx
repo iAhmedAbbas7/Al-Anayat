@@ -1,26 +1,36 @@
-import type { CSSProperties } from "react";
-
 import { cn } from "@/lib/cn";
+import { stagger } from "@/lib/motion";
 
 export interface WordSegment {
   text: string;
-  /** Classes applied to every word in this segment (e.g. a brand highlight). */
   className?: string;
 }
 
-/**
- * Splits headline copy into individually animated words. Place inside an element with
- * `.reveal .reveal-words` (or `.words-live`) — see globals.css. Each word gets a stagger index.
- */
 export function SplitWords({ segments }: { segments: readonly WordSegment[] }) {
   let position = 0;
   return segments.flatMap((segment, segmentIndex) =>
     segment.text.split(" ").map((word, wordIndex) => (
       <span key={`${segmentIndex}-${wordIndex}`}>
-        <span className={cn("word", segment.className)} style={{ ["--i" as string]: position++ } as CSSProperties}>
+        <span className={cn("word", segment.className)} style={stagger(position++)}>
           {word}
         </span>{" "}
       </span>
     )),
+  );
+}
+
+export function SplitHeading({
+  id,
+  segments,
+  className,
+}: {
+  id: string;
+  segments: readonly WordSegment[];
+  className: string;
+}) {
+  return (
+    <h2 id={id} className={cn("reveal reveal-words text-balance", className)}>
+      <SplitWords segments={segments} />
+    </h2>
   );
 }

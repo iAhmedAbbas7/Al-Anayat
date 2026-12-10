@@ -4,7 +4,6 @@ import { projects, testimonials } from "@/content/projects";
 
 import { TestimonialShowcase, type TestimonialItem } from "./testimonial-showcase";
 
-/** Render of the system each client's published projects centre on. */
 const VISUAL: Partial<Record<ClientSlug, ProductSlug>> = {
   alkaram: "rotary-air-filter",
   "zaman-textile": "air-washer",
@@ -19,7 +18,6 @@ const SHORT_NAME: Partial<Record<ClientSlug, string>> = {
 
 const HONORIFICS = new Set(["mr", "mr.", "sb", "saith"]);
 
-/** Initials for the speaker's monogram, ignoring honorifics ("Mr. Arif Sial" → "AS"). */
 function monogram(name: string): string {
   return name
     .split(/\s+/)

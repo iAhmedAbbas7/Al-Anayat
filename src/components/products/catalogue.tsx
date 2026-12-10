@@ -5,14 +5,15 @@ import { site } from "@/content/site";
 import { toCardData } from "./card-data";
 import { CatalogueBrowser, type CatalogueFamily, type CatalogueProduct } from "./catalogue-browser";
 
-/** Server half of the catalogue: shapes plain, serialisable data for the interactive browser. */
 export function Catalogue() {
-  const families: CatalogueFamily[] = catalogue.map(({ family: { slug, name, shortName, summary } }) => ({
-    slug,
-    name,
-    shortName,
-    summary,
-  }));
+  const families: CatalogueFamily[] = catalogue.map(
+    ({ family: { slug, name, shortName, summary } }) => ({
+      slug,
+      name,
+      shortName,
+      summary,
+    }),
+  );
 
   const items: CatalogueProduct[] = catalogue.flatMap((chapter) =>
     chapter.entries.map((entry) => ({

@@ -6,34 +6,43 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "images": "node scripts/optimize-images.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
-    "lucide-react": "^1.87.0",
-    "next": "16.5.0",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.0",
-    "playwright-core": "^1.65.2",
-    "prettier": "^3.10.1",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "16.5.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "sharp": "^0.35.6",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tailwindcss": "4.3.5",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   }
 }

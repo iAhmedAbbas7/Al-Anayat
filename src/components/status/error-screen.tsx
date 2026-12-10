@@ -27,18 +27,12 @@ const CHANNELS: readonly StatusLink[] = [
   { label: "Email", description: site.emails[0].address, href: `mailto:${site.emails[0].address}` },
 ];
 
-/** The hash Next.js gives an error thrown on the server; it matches the entry in the server logs. */
 function digestOf(error: unknown): string | undefined {
   if (error instanceof Error && "digest" in error && typeof error.digest === "string")
     return error.digest;
   return undefined;
 }
 
-/**
- * The screen for a page that failed (the error boundaries): the duct run with its damper shut. Try
- * again re-renders the failed part; the way back never points at the page that failed, and the
- * channels below reach a person. A server error's reference goes in the lead and the title block.
- */
 export function ErrorScreen({
   error,
   retry,
@@ -48,11 +42,8 @@ export function ErrorScreen({
 }: {
   error: unknown;
   retry: () => void;
-  /** What failed, as the headline names it. */
   subject?: string;
-  /** The section's own index, offered before home. */
   back?: WayBack;
-  /** Leave with a full page load (the global boundary: the app shell itself failed). */
   hard?: boolean;
 }) {
   useEffect(() => {
@@ -95,7 +86,6 @@ export function ErrorScreen({
           </button>
           {way ? (
             hard ? (
-              // A full page load: the client router is part of what failed.
               <a href={way.href} className={buttonClass("outlineDark", "lg")}>
                 <ArrowLeft aria-hidden className="size-4" />
                 {way.label}

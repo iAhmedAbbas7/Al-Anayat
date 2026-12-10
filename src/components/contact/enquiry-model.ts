@@ -3,15 +3,11 @@ import type { StaticImageData } from "next/image";
 import { enquiryNeeds, plantTypes, type EnquiryNeed, type PlantType } from "@/content/enquiry";
 import { site } from "@/content/site";
 
-/** One thing an enquiry can be about: a whole system, or a product from the catalogue. */
 export interface EquipmentOption {
   readonly value: string;
   readonly label: string;
-  /** Catalogue reference ("01.03"); whole systems have none. */
   readonly code?: string;
-  /** The product's render; whole systems have none. */
   readonly image?: StaticImageData;
-  /** Renders that ship with their own background fill their thumbnail. */
   readonly boxed?: boolean;
 }
 
@@ -25,7 +21,6 @@ export interface Enquiry {
   readonly plant: PlantType | null;
   readonly city: string;
   readonly size: string;
-  /** Option values, in the order chosen. */
   readonly equipment: readonly string[];
   readonly name: string;
   readonly company: string;
@@ -47,14 +42,12 @@ export const blankEnquiry: Enquiry = {
   message: "",
 };
 
-/** The details checked before sending, in the order the form asks for them. */
 export const contactFields = ["name", "company", "phone", "email"] as const;
-export type ContactField = (typeof contactFields)[number];
-export type EnquiryErrors = Partial<Record<ContactField, string>>;
+type ContactField = (typeof contactFields)[number];
+type EnquiryErrors = Partial<Record<ContactField, string>>;
 
 export type Channel = "whatsapp" | "email";
 
-/** An enquiry handed to WhatsApp or the email app. */
 export interface HandOff {
   readonly channel: Channel;
   readonly href: string;
@@ -63,7 +56,6 @@ export interface HandOff {
 
 export const EMAIL = site.emails[0].address;
 
-/** Name, company and a phone number are needed to reply; an email address is checked if given. */
 export function validate(enquiry: Enquiry): EnquiryErrors {
   const errors: EnquiryErrors = {};
   if (enquiry.name.trim().length < 2) errors.name = "Enter your name.";
@@ -82,11 +74,9 @@ export const needOf = (enquiry: Enquiry) =>
 export const plantOf = (enquiry: Enquiry) =>
   plantTypes.find((plant) => plant.value === enquiry.plant);
 
-/** Who the enquiry is from, for its subject line. */
-export const senderOf = (enquiry: Enquiry) => enquiry.company.trim() || enquiry.name.trim();
+const senderOf = (enquiry: Enquiry) => enquiry.company.trim() || enquiry.name.trim();
 
-/** The enquiry as a message: what's needed, every answer given, then the visitor's own words. */
-export function compose(enquiry: Enquiry, options: ReadonlyMap<string, EquipmentOption>) {
+function compose(enquiry: Enquiry, options: ReadonlyMap<string, EquipmentOption>) {
   const need = needOf(enquiry);
   const equipment = enquiry.equipment.flatMap((value) => options.get(value)?.label ?? []);
   const answers: readonly (readonly [string, string | undefined])[] = [
@@ -110,7 +100,6 @@ export function compose(enquiry: Enquiry, options: ReadonlyMap<string, Equipment
   return { lines, subject: sender ? `${need.subject}: ${sender}` : need.subject };
 }
 
-/** The address that opens the enquiry, ready to send, in WhatsApp or the visitor's email app. */
 export function handOffHref(
   channel: Channel,
   enquiry: Enquiry,
@@ -122,6 +111,5 @@ export function handOffHref(
     : `${site.whatsapp.href}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
-/** The dark text field of the quote form and its equipment search; 16px so phones don't zoom. */
 export const fieldClass =
-  "block w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 text-base text-white outline-hidden transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-steel-500 hover:border-white/25 focus:border-brand-400 focus:bg-white/[0.06] focus:ring-4 focus:ring-brand-400/15 aria-invalid:border-red-400/80 aria-invalid:focus:ring-red-400/15";
+  "block w-full rounded-xl border border-white/12 bg-white/4 px-4 text-base text-white outline-hidden transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-steel-500 hover:border-white/25 focus:border-brand-400 focus:bg-white/6 focus:ring-4 focus:ring-brand-400/15 aria-invalid:border-red-400/80 aria-invalid:focus:ring-red-400/15";

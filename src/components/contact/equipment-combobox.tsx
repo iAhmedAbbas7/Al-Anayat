@@ -9,33 +9,22 @@ import { cn } from "@/lib/cn";
 
 import { fieldClass, type EquipmentGroup, type EquipmentOption } from "./enquiry-model";
 
-/** Whole systems have no single render: an icon stands in. */
 const SYSTEM_ICONS: Readonly<Record<string, LucideIcon>> = {
   "system:air-humidification": Droplets,
   "system:waste-collection": Recycle,
 };
 
-/** Lower case, without accents. */
 const fold = (text: string) =>
   text
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "");
 
-/** Letters, digits and spaces only: "A/C" reads as "ac", "02.01" as "0201". */
 const bare = (text: string) => text.replace(/[^a-z0-9\s]/g, "");
 
-/**
- * Whether a word of a search appears in the text: as typed when it has punctuation ("02.01",
- * "a/c"), otherwise regardless of the text's punctuation ("0201", "ac").
- */
 const contains = (text: string, term: string) =>
   bare(term) === term ? bare(text).includes(term) : text.includes(term);
 
-/**
- * The groups and options matching a search: every word must appear in the name, family or code.
- * A code is one word, so "02.01" finds 02.01 alone, not every code with a 02 and a 01 in it.
- */
 function search(groups: readonly EquipmentGroup[], query: string) {
   const terms = fold(query).split(/\s+/).filter(Boolean);
   return groups
@@ -49,14 +38,7 @@ function search(groups: readonly EquipmentGroup[], query: string) {
     .filter((group) => group.options.length > 0);
 }
 
-/** A product's render on a small light stage, or a whole system's icon. */
-export function EquipmentThumb({
-  option,
-  className,
-}: {
-  option: EquipmentOption;
-  className?: string;
-}) {
+function EquipmentThumb({ option, className }: { option: EquipmentOption; className?: string }) {
   const Icon = SYSTEM_ICONS[option.value];
   return (
     <span
@@ -83,13 +65,6 @@ export function EquipmentThumb({
   );
 }
 
-/**
- * Equipment as a search with a list that opens on demand (a combobox): whole systems first, then
- * the catalogue family by family, each product with its render. Any number can be chosen; the
- * chosen ones sit under the field, ready to remove. Arrow keys move through the list, Enter
- * chooses, Escape closes, and Backspace in an empty field removes the last one chosen. On a phone
- * the list opens in the page's flow, under the field; from a small tablet up it opens over the form.
- */
 export function EquipmentCombobox({
   id,
   labelledBy,
@@ -99,7 +74,6 @@ export function EquipmentCombobox({
   onChange,
 }: {
   id: string;
-  /** The question the field answers. */
   labelledBy: string;
   describedBy?: string;
   groups: readonly EquipmentGroup[];
@@ -108,7 +82,6 @@ export function EquipmentCombobox({
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  /** The option the arrow keys are on (focus stays in the field). */
   const [active, setActive] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -129,7 +102,6 @@ export function EquipmentCombobox({
       selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value],
     );
 
-  /** Puts the arrow keys on an option, scrolled into view in the list. */
   const activate = (value: string) => {
     flushSync(() => setActive(value));
     document.getElementById(optionId(value))?.scrollIntoView({ block: "nearest" });
@@ -152,7 +124,6 @@ export function EquipmentCombobox({
         move(event.key === "ArrowDown" ? 1 : -1);
         break;
       case "Enter":
-        // Enter chooses here; it never sends the form.
         event.preventDefault();
         if (current) toggle(current);
         break;
@@ -184,7 +155,7 @@ export function EquipmentCombobox({
           type="text"
           role="combobox"
           aria-expanded={open}
-          aria-controls={listId}
+          aria-controls={open ? listId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={current ? optionId(current) : undefined}
           aria-labelledby={labelledBy}
@@ -194,7 +165,6 @@ export function EquipmentCombobox({
             const value = event.target.value;
             setQuery(value);
             setOpen(true);
-            // The best match is ready for Enter.
             setActive(search(groups, value)[0]?.options[0]?.value ?? null);
           }}
           onClick={() => {
@@ -209,7 +179,6 @@ export function EquipmentCombobox({
           spellCheck={false}
           className={cn(fieldClass, "h-12 pr-12 pl-11")}
         />
-        {/* Shows the whole list (the arrow keys do the same from the field). */}
         <button
           type="button"
           tabIndex={-1}
@@ -228,102 +197,101 @@ export function EquipmentCombobox({
           />
         </button>
 
-        <div
-          hidden={!open}
-          // Pressing in the list keeps the field focused, so the list stays open.
-          onMouseDown={(event) => event.preventDefault()}
-          className="z-30 mt-2 animate-panel-in overflow-hidden rounded-2xl border border-white/12 bg-ink-900 shadow-[0_30px_80px_-24px_rgb(0_0_0/0.85)] motion-reduce:animate-none sm:absolute sm:inset-x-0 sm:top-full"
-        >
-          <ul
-            id={listId}
-            role="listbox"
-            aria-multiselectable="true"
-            aria-label="Products and systems"
-            className="max-h-[min(22rem,55svh)] overflow-y-auto overscroll-contain pb-1.5"
+        {open ? (
+          <div
+            onMouseDown={(event) => event.preventDefault()}
+            className="z-30 mt-2 animate-panel-in overflow-hidden rounded-2xl border border-white/12 bg-ink-900 shadow-[0_30px_80px_-24px_rgb(0_0_0/0.85)] motion-reduce:animate-none sm:absolute sm:inset-x-0 sm:top-full"
           >
-            {visible.map((group, index) => (
-              <li key={group.label} role="presentation">
-                <ul role="group" aria-labelledby={`${id}-group-${index}`}>
-                  <li
-                    role="presentation"
-                    id={`${id}-group-${index}`}
-                    className="sticky top-0 z-10 flex items-baseline justify-between bg-ink-900 px-4 pt-3.5 pb-2 font-mono text-[0.6rem] tracking-[0.16em] text-steel-400 uppercase"
-                  >
-                    {group.label}
-                    <span aria-hidden className="text-steel-600">
-                      {group.options.length}
-                    </span>
-                  </li>
-                  {group.options.map((option) => {
-                    const on = selected.includes(option.value);
-                    return (
-                      <li
-                        key={option.value}
-                        id={optionId(option.value)}
-                        role="option"
-                        aria-selected={on}
-                        onClick={() => toggle(option.value)}
-                        onMouseMove={() => {
-                          if (active !== option.value) setActive(option.value);
-                        }}
-                        className={cn(
-                          "mx-1 flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 transition-colors duration-150 sm:mx-1.5 sm:gap-3 sm:px-2.5",
-                          option.value === current && "bg-white/7",
-                        )}
-                      >
-                        <EquipmentThumb option={option} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[0.95rem] leading-snug text-pretty text-white">
-                            {option.label}
-                          </span>
-                          <span className="mt-0.5 block font-mono text-[0.6rem] tracking-[0.12em] text-steel-500 uppercase">
-                            {option.code ?? "Complete system"}
-                          </span>
-                        </span>
-                        <span
-                          aria-hidden
+            <ul
+              id={listId}
+              role="listbox"
+              aria-multiselectable="true"
+              aria-label="Products and systems"
+              className="max-h-[min(22rem,55svh)] overflow-y-auto overscroll-contain pb-1.5"
+            >
+              {visible.map((group, index) => (
+                <li key={group.label} role="presentation">
+                  <ul role="group" aria-labelledby={`${id}-group-${index}`}>
+                    <li
+                      role="presentation"
+                      id={`${id}-group-${index}`}
+                      className="sticky top-0 z-10 flex items-baseline justify-between bg-ink-900 px-4 pt-3.5 pb-2 font-mono text-[0.6rem] tracking-[0.16em] text-steel-400 uppercase"
+                    >
+                      {group.label}
+                      <span aria-hidden className="text-steel-500">
+                        {group.options.length}
+                      </span>
+                    </li>
+                    {group.options.map((option) => {
+                      const on = selected.includes(option.value);
+                      return (
+                        <li
+                          key={option.value}
+                          id={optionId(option.value)}
+                          role="option"
+                          aria-selected={on}
+                          onClick={() => toggle(option.value)}
+                          onMouseMove={() => {
+                            if (active !== option.value) setActive(option.value);
+                          }}
                           className={cn(
-                            "mr-1 flex size-5 shrink-0 items-center justify-center rounded-md border transition-[background-color,border-color] duration-200",
-                            on ? "border-brand-400 bg-brand-500" : "border-white/20",
+                            "mx-1 flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 transition-colors duration-150 sm:mx-1.5 sm:gap-3 sm:px-2.5",
+                            option.value === current && "bg-white/7",
                           )}
                         >
-                          <Check
-                            strokeWidth={3}
+                          <EquipmentThumb option={option} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[0.95rem] leading-snug text-pretty text-white">
+                              {option.label}
+                            </span>
+                            <span className="mt-0.5 block font-mono text-[0.6rem] tracking-[0.12em] text-steel-500 uppercase">
+                              {option.code ?? "Complete system"}
+                            </span>
+                          </span>
+                          <span
+                            aria-hidden
                             className={cn(
-                              "size-3.5 text-white transition-opacity duration-200",
-                              on ? "opacity-100" : "opacity-0",
+                              "mr-1 flex size-5 shrink-0 items-center justify-center rounded-md border transition-[background-color,border-color] duration-200",
+                              on ? "border-brand-400 bg-brand-500" : "border-white/20",
                             )}
-                          />
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </li>
-            ))}
-          </ul>
-          {flat.length === 0 ? (
-            <p className="px-6 pt-4 pb-9 text-center text-sm text-pretty text-steel-400">
-              Nothing matches &ldquo;{query.trim()}&rdquo;. Describe it in your message instead.
+                          >
+                            <Check
+                              strokeWidth={3}
+                              className={cn(
+                                "size-3.5 text-white transition-opacity duration-200",
+                                on ? "opacity-100" : "opacity-0",
+                              )}
+                            />
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+            {flat.length === 0 ? (
+              <p className="px-6 pt-4 pb-9 text-center text-sm text-pretty text-steel-400">
+                Nothing matches &ldquo;{query.trim()}&rdquo;. Describe it in your message instead.
+              </p>
+            ) : null}
+            <p
+              aria-hidden
+              className="hidden items-center gap-5 border-t border-white/8 px-4 py-2.5 font-mono text-[0.58rem] tracking-[0.14em] text-steel-500 uppercase sm:[@media(hover:hover)]:flex"
+            >
+              <span>
+                <kbd className="font-mono text-steel-300">↑↓</kbd> Move
+              </span>
+              <span>
+                <kbd className="font-mono text-steel-300">Enter</kbd> Choose
+              </span>
+              <span>
+                <kbd className="font-mono text-steel-300">Esc</kbd> Close
+              </span>
+              <span className="ml-auto">{selected.length} chosen</span>
             </p>
-          ) : null}
-          {/* Keys, where there's a keyboard and a pointer (not on a phone). */}
-          <p
-            aria-hidden
-            className="hidden items-center gap-5 border-t border-white/8 px-4 py-2.5 font-mono text-[0.58rem] tracking-[0.14em] text-steel-500 uppercase sm:[@media(hover:hover)]:flex"
-          >
-            <span>
-              <kbd className="font-mono text-steel-300">↑↓</kbd> Move
-            </span>
-            <span>
-              <kbd className="font-mono text-steel-300">Enter</kbd> Choose
-            </span>
-            <span>
-              <kbd className="font-mono text-steel-300">Esc</kbd> Close
-            </span>
-            <span className="ml-auto">{selected.length} chosen</span>
-          </p>
-        </div>
+          </div>
+        ) : null}
       </div>
 
       <p aria-live="polite" className="sr-only">
@@ -340,10 +308,10 @@ export function EquipmentCombobox({
               <button
                 type="button"
                 onClick={() => toggle(option.value)}
-                className="group/chip inline-flex h-9 max-w-full items-center gap-2 rounded-full border border-white/12 bg-white/5 pr-3 pl-1.5 text-sm text-white transition-colors hover:border-white/25 hover:bg-white/9"
+                className="group/chip inline-flex min-h-9 max-w-full items-center gap-2 rounded-full border border-white/12 bg-white/5 py-1.5 pr-3 pl-1.5 text-left text-sm text-white transition-colors hover:border-white/25 hover:bg-white/9"
               >
                 <EquipmentThumb option={option} className="size-6 rounded-full" />
-                <span className="min-w-0 truncate">{option.label}</span>
+                <span className="min-w-0 text-balance">{option.label}</span>
                 <X
                   aria-hidden
                   className="size-3.5 text-steel-400 transition-[rotate,color] duration-300 group-hover/chip:rotate-90 group-hover/chip:text-white"

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
+import { revealDelay } from "@/lib/motion";
 
 export function Container({ className, ...props }: ComponentProps<"div">) {
   return (
@@ -43,7 +44,6 @@ export function SectionHeading({
   align = "start",
   className,
 }: {
-  /** Used as the target of the section's `aria-labelledby`. */
   id: string;
   eyebrow: string;
   title: ReactNode;
@@ -81,6 +81,65 @@ export function SectionHeading({
   );
 }
 
+export function SectionIntro({
+  id,
+  eyebrow,
+  title,
+  tone = "light",
+  delay = 120,
+  action,
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: ReactNode;
+  tone?: Tone;
+  delay?: number;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  const heading = (
+    <SectionHeading id={id} eyebrow={eyebrow} title={title} tone={tone} className="lg:col-span-7" />
+  );
+  const text = tone === "dark" ? "text-steel-300" : "text-steel-700";
+  const style = delay ? revealDelay(delay) : undefined;
+
+  if (action) {
+    return (
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        {heading}
+        <div
+          className="reveal flex flex-col items-start gap-5 lg:col-span-5 lg:items-end lg:text-right"
+          style={style}
+        >
+          <p className={cn("max-w-md text-pretty", text)}>{children}</p>
+          {action}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+      {heading}
+      <p
+        className={cn("reveal max-w-xl type-lead text-pretty lg:col-span-5 lg:pb-1.5", text)}
+        style={style}
+      >
+        {children}
+      </p>
+    </div>
+  );
+}
+
+export function GradientText({ children }: { children: ReactNode }) {
+  return (
+    <span className="bg-linear-to-r from-brand-300 via-brand-400 to-brand-500 bg-clip-text text-transparent">
+      {children}
+    </span>
+  );
+}
+
 const buttonVariants = {
   primary:
     "bg-brand-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_10px_30px_-10px_rgb(24_152_208/0.7)] hover:bg-brand-700",
@@ -88,7 +147,7 @@ const buttonVariants = {
     "border border-white/20 bg-white/5 text-white backdrop-blur hover:border-white/40 hover:bg-white/10",
   outlineLight:
     "border border-ink-900/15 bg-white text-ink-950 hover:border-ink-900/30 hover:bg-steel-50",
-  whatsapp: "bg-[#1f9d55] text-white hover:bg-[#17864a]",
+  whatsapp: "bg-whatsapp-600 text-white hover:bg-whatsapp-700",
 } as const;
 
 const buttonSizes = {
@@ -96,10 +155,9 @@ const buttonSizes = {
   lg: "h-13 px-7 text-[0.95rem]",
 } as const;
 
-export type ButtonVariant = keyof typeof buttonVariants;
-export type ButtonSize = keyof typeof buttonSizes;
+type ButtonVariant = keyof typeof buttonVariants;
+type ButtonSize = keyof typeof buttonSizes;
 
-/** Classes for anything drawn as a button: links (see ButtonLink) and real <button>s alike. */
 export function buttonClass(
   variant: ButtonVariant = "primary",
   size: ButtonSize = "md",
@@ -113,9 +171,6 @@ export function buttonClass(
   );
 }
 
-/**
- * A link styled as a button. Internal paths use next/link; tel:, mailto: and external URLs use <a>.
- */
 export function ButtonLink({
   href,
   variant = "primary",
@@ -128,7 +183,6 @@ export function ButtonLink({
   href: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** Internal links only: `true` loads the destination page itself ahead of the click. */
   prefetch?: boolean;
 }) {
   const classes = buttonClass(variant, size, className);
@@ -151,37 +205,5 @@ export function ButtonLink({
     >
       {children}
     </a>
-  );
-}
-
-/** Small monospaced label used for specifications and tags. */
-export function SpecChip({
-  label,
-  value,
-  tone = "light",
-  className,
-}: {
-  label?: string;
-  value: string;
-  tone?: Tone;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1 font-mono text-[0.7rem] leading-5 tracking-wide",
-        tone === "dark"
-          ? "border-white/10 bg-white/5 text-steel-200"
-          : "border-line bg-white text-steel-700",
-        className,
-      )}
-    >
-      {label ? (
-        <span className={cn("uppercase", tone === "dark" ? "text-brand-300" : "text-brand-700")}>
-          {label}
-        </span>
-      ) : null}
-      <span className="truncate">{value}</span>
-    </span>
   );
 }

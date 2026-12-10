@@ -2,11 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Counts from 0 to `value` when scrolled into view. The server renders the final value (correct
- * without JavaScript and for crawlers); numbers below the fold reset to 0 until they are reached.
- * Assistive tech always reads the final value.
- */
+import { prefersReducedMotion } from "@/lib/motion";
+
 export function CountUp({
   value,
   duration = 1800,
@@ -21,7 +18,7 @@ export function CountUp({
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!element || prefersReducedMotion()) return;
 
     let frame = 0;
     let started = false;

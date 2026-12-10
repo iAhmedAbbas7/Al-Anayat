@@ -1,25 +1,21 @@
 "use client";
 
 import { ArrowUpRight, Check, Copy, MessageCircle, ScanLine } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/cn";
+import { twoDigits } from "@/lib/format";
+import { revealDelay } from "@/lib/motion";
 
 export interface DirectLine {
   readonly label: string;
   readonly purpose: string;
   readonly display: string;
   readonly href: string;
-  /** What the copy button copies. */
   readonly copy: string;
-  /** A WhatsApp chat on this line, where it takes one. */
   readonly whatsapp?: string;
-  /** What scanning the line's code opens on a phone. */
   readonly scan: { readonly opens: string; readonly caption: string };
 }
-
-const pad = (value: number) => String(value).padStart(2, "0");
-const delay = (ms: number) => ({ ["--reveal-delay" as string]: `${ms}ms` }) as CSSProperties;
 
 const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Karachi",
@@ -31,7 +27,6 @@ const subscribeToClock = (onChange: () => void) => {
   const timer = window.setInterval(onChange, 15_000);
   return () => window.clearInterval(timer);
 };
-/** The time in Pakistan, to the minute; null while prerendering (the page can't know when it's read). */
 const usePakistanTime = () =>
   useSyncExternalStore(
     subscribeToClock,
@@ -42,21 +37,14 @@ const usePakistanTime = () =>
 const iconButton =
   "group/icon relative flex size-10 items-center justify-center rounded-full border border-line bg-white text-steel-700 transition-[background-color,border-color,color] duration-300 hover:border-steel-300 hover:text-ink-950 lg:group-data-[active=true]/row:border-white/15 lg:group-data-[active=true]/row:bg-white/5 lg:group-data-[active=true]/row:text-white lg:group-data-[active=true]/row:hover:bg-white/10";
 
-/**
- * The lines as a switchboard. On a wide screen the line in hand (pointed at, or focused) fills with
- * ink that runs into the panel beside it, where its QR code prints in under a scan line, ready to
- * scan from a phone. On a phone, each line is a number to tap, with its actions beside it.
- */
 export function Switchboard({
   lines,
   qr,
 }: {
   lines: readonly DirectLine[];
-  /** Modules per side, and one path per line: its code without the finders (drawn once, here). */
   qr: { readonly size: number; readonly layers: readonly string[] };
 }) {
   const [active, setActive] = useState(0);
-  /** Counts the changes of line, so the scan line runs again on each (and not on arrival). */
   const [scans, setScans] = useState(0);
   const [copied, setCopied] = useState<number | null>(null);
   const time = usePakistanTime();
@@ -77,9 +65,7 @@ export function Switchboard({
     try {
       await navigator.clipboard.writeText(lines[index].copy);
       setCopied(index);
-    } catch {
-      // Refused (permissions, an older browser): the number is on screen to copy by hand.
-    }
+    } catch {}
   };
 
   const line = lines[active];
@@ -92,8 +78,8 @@ export function Switchboard({
 
   return (
     <div
-      className="reveal mt-12 overflow-clip rounded-[2rem] border border-line bg-white shadow-[0_30px_80px_-50px_rgb(5_10_18/0.35)] lg:mt-16 lg:grid lg:grid-cols-12"
-      style={delay(120)}
+      className="reveal mt-12 overflow-clip rounded-4xl border border-line bg-white shadow-[0_30px_80px_-50px_rgb(5_10_18/0.35)] lg:mt-16 lg:grid lg:grid-cols-12"
+      style={revealDelay(120)}
     >
       <ul className="lg:col-span-8">
         {lines.map((item, index) => (
@@ -104,17 +90,11 @@ export function Switchboard({
             onFocus={() => select(index)}
             className="switch-row group/row relative isolate border-b border-line last:border-b-0"
           >
-            {/*
-              A phone reads name (with the actions), number, then what the line is for; from a
-              tablet up each line is one row: name over purpose, number, actions. Placed by start
-              and end lines only: a span shorthand at one breakpoint would reset the start line
-              set at another.
-            */}
             <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3 px-5 py-6 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-8 md:grid-cols-[2.5rem_minmax(0,1fr)_auto_5.5rem] md:gap-x-6 lg:grid-cols-[2rem_minmax(0,1fr)_auto_5.5rem] lg:gap-x-5 lg:px-9 lg:py-7 xl:gap-x-8 xl:px-11">
-              <span className="col-start-1 row-start-1 font-mono text-[0.68rem] tracking-[0.14em] text-steel-500 transition-colors duration-500 md:row-end-3 lg:group-data-[active=true]/row:text-brand-300">
-                {pad(index + 1)}
+              <span className="col-start-1 row-start-1 font-mono text-[0.68rem] tracking-[0.14em] text-steel-600 transition-colors duration-500 md:row-end-3 lg:group-data-[active=true]/row:text-brand-300">
+                {twoDigits(index + 1)}
               </span>
-              <h3 className="col-start-2 row-start-1 font-display text-[clamp(1.5rem,1.15rem+1vw,2.1rem)] leading-none font-semibold tracking-[-0.03em] text-ink-950 [font-stretch:110%] transition-colors duration-500 md:self-end lg:group-data-[active=true]/row:text-white">
+              <h3 className="col-start-2 row-start-1 font-display text-[clamp(1.5rem,1.15rem+1vw,2.1rem)] leading-none font-semibold tracking-[-0.03em] text-ink-950 font-stretch-110% transition-colors duration-500 md:self-end lg:group-data-[active=true]/row:text-white">
                 {item.label}
               </h3>
               <p className="col-start-2 col-end-4 row-start-3 mt-2 text-sm text-pretty text-steel-600 transition-colors duration-500 md:col-end-3 md:row-start-2 md:self-start lg:group-data-[active=true]/row:text-steel-400">
@@ -122,13 +102,12 @@ export function Switchboard({
               </p>
               <a
                 href={item.href}
-                // Full size from 360px; on the narrowest phones it scales down to stay in the row.
-                className="group/number col-start-2 col-end-4 row-start-2 mt-3 inline-flex items-center gap-2 justify-self-start font-display text-[clamp(1.1rem,8vw-0.5rem,1.3rem)] font-semibold tracking-[-0.015em] whitespace-nowrap text-ink-950 [font-stretch:104%] tabular-nums transition-colors duration-500 sm:text-[clamp(1.3rem,1.1rem+0.65vw,1.65rem)] md:col-start-3 md:row-start-1 md:row-end-3 md:mt-0 lg:group-data-[active=true]/row:text-white"
+                className="group/number col-start-2 col-end-4 row-start-2 mt-3 inline-flex items-center gap-2 justify-self-start font-display text-[clamp(1.1rem,8vw-0.5rem,1.3rem)] font-semibold tracking-[-0.015em] whitespace-nowrap text-ink-950 font-stretch-104% tabular-nums transition-colors duration-500 sm:text-[clamp(1.3rem,1.1rem+0.65vw,1.65rem)] md:col-start-3 md:row-start-1 md:row-end-3 md:mt-0 lg:group-data-[active=true]/row:text-white"
               >
                 {item.display}
                 <ArrowUpRight
                   aria-hidden
-                  className="size-4 shrink-0 text-steel-400 transition-[rotate,color] duration-300 group-hover/number:rotate-45 group-hover/number:text-brand-500"
+                  className="size-4 text-steel-400 transition-[rotate,color] duration-300 group-hover/number:rotate-45 group-hover/number:text-brand-500"
                 />
               </a>
               <div className="col-start-3 row-start-1 flex items-center justify-end gap-2 md:col-start-4 md:row-end-3">
@@ -141,7 +120,7 @@ export function Switchboard({
                   >
                     <MessageCircle
                       aria-hidden
-                      className="size-4 text-[#1f9d55] lg:group-data-[active=true]/row:text-[#4ade80]"
+                      className="size-4 text-whatsapp-500 lg:group-data-[active=true]/row:text-whatsapp-400"
                     />
                     <Tip>WhatsApp</Tip>
                     <span className="sr-only">Message {item.label} on WhatsApp</span>
@@ -227,7 +206,7 @@ export function Switchboard({
         </p>
         <dl className="mt-6 grid grid-cols-3 border-t border-white/10 pt-4 font-mono text-[0.58rem] tracking-[0.14em] uppercase">
           {[
-            ["Line", `${pad(active + 1)} ${line.label}`],
+            ["Line", `${twoDigits(active + 1)} ${line.label}`],
             ["Opens", line.scan.opens],
             ["Pakistan", `${time ?? "--:--"} PKT`],
           ].map(([label, value]) => (
@@ -249,7 +228,6 @@ export function Switchboard({
   );
 }
 
-/** A label over an icon button: on hover, or while `shown`. */
 function Tip({ shown = false, children }: { shown?: boolean; children: string }) {
   return (
     <span

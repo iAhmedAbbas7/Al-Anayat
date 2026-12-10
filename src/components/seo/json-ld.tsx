@@ -1,19 +1,88 @@
+import { routes } from "@/content/routes";
 import { site } from "@/content/site";
+import { absoluteUrl } from "@/lib/metadata";
 
-type JsonLdValue =
-  string | number | boolean | null | JsonLdValue[] | { [key: string]: JsonLdValue };
+type JsonLdValue = string | number | boolean | null | readonly JsonLdValue[] | JsonLdNode;
 
-/** Serialises structured data safely: `<` is escaped so the payload can never close the script tag. */
-export function JsonLd({ data }: { data: Record<string, JsonLdValue> }) {
+export interface JsonLdNode {
+  readonly [key: string]: JsonLdValue;
+}
+
+interface Crumb {
+  readonly name: string;
+  readonly path: string;
+}
+
+interface PageSummary {
+  readonly title: string;
+  readonly description: string;
+}
+
+type PageType = "WebPage" | "CollectionPage" | "AboutPage" | "ContactPage" | "ItemPage";
+
+const organizationId = `${site.url}/#organization`;
+const websiteId = `${site.url}/#website`;
+
+export const organization = { "@id": organizationId } as const;
+
+export function JsonLd({ data }: { data: JsonLdNode }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }
 
-/** Organization + WebSite graph describing Al-Anayat for search engines and AI crawlers. */
+export function itemList(items: readonly Crumb[]): JsonLdNode {
+  return {
+    "@type": "ItemList",
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(item.path),
+    })),
+  };
+}
+
+export function webPageGraph(
+  type: PageType,
+  { title, description }: PageSummary,
+  trail: readonly Crumb[],
+  details: JsonLdNode = {},
+): JsonLdNode {
+  const path = trail.at(-1)?.path ?? routes.home;
+  const id = `${site.url}${path}`;
+  const crumbs = [{ name: "Home", path: routes.home }, ...trail];
+  const page: JsonLdNode = {
+    "@type": type,
+    "@id": `${id}#webpage`,
+    url: absoluteUrl(path),
+    name: title,
+    description,
+    inLanguage: "en",
+    isPartOf: { "@id": websiteId },
+    ...(trail.length > 0 ? { breadcrumb: { "@id": `${id}#breadcrumb` } } : {}),
+    ...details,
+  };
+  const breadcrumb: JsonLdNode = {
+    "@type": "BreadcrumbList",
+    "@id": `${id}#breadcrumb`,
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: absoluteUrl(crumb.path),
+    })),
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": trail.length > 0 ? [page, breadcrumb] : [page],
+  };
+}
+
 export function OrganizationJsonLd() {
   const [headOffice, ...branches] = site.offices;
   return (
@@ -23,7 +92,7 @@ export function OrganizationJsonLd() {
         "@graph": [
           {
             "@type": "Organization",
-            "@id": `${site.url}/#organization`,
+            "@id": organizationId,
             name: site.name,
             legalName: site.legalName,
             alternateName: [site.shortName, site.groupName],
@@ -69,10 +138,10 @@ export function OrganizationJsonLd() {
           },
           {
             "@type": "WebSite",
-            "@id": `${site.url}/#website`,
+            "@id": websiteId,
             url: site.url,
             name: site.name,
-            publisher: { "@id": `${site.url}/#organization` },
+            publisher: organization,
             inLanguage: "en",
           },
         ],

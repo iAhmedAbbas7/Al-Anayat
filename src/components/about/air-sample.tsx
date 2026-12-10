@@ -1,15 +1,13 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useRef, type CSSProperties } from "react";
 
 import type { AirSampleKind } from "@/content/about";
+import { useDeferredRender } from "@/hooks/use-deferred-render";
+import { NEAR_VIEWPORT, useInView } from "@/hooks/use-in-view";
 import { cn } from "@/lib/cn";
-
-/**
- * What an industry puts into its air, seen through a lens: lint and fibre, heat, dust or rubber
- * particles, carried across by the airflow (heat rises through it). Three layers of particles,
- * far to near, move at their own speeds, each a field drawn twice and slid by one field's length,
- * so it loops without a seam. Only whole layers move (by transform), so the browser composites the
- * motion instead of repainting the drawing.
- */
+import { round1, TAU } from "@/lib/math";
+import { seeded } from "@/lib/random";
 
 type Particle =
   | { readonly shape: "path"; readonly d: string; readonly x: number; readonly y: number }
@@ -17,69 +15,50 @@ type Particle =
 
 interface Layer {
   readonly particles: readonly Particle[];
-  /** Fill for specks and granules, stroke for fibres and heat. */
   readonly colour: string;
   readonly stroke?: number;
   readonly seconds: number;
 }
 
-/** How far a particle can reach from its position, so those near an edge also wrap to the other. */
 const REACH = 40;
 
-/** A seeded random generator: every render draws the same sample, on the server and in the browser. */
-function seeded(seed: number) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let value = Math.imul(state ^ (state >>> 15), 1 | state);
-    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const round = (value: number) => Math.round(value * 10) / 10;
-
-/** A short, curved fibre of lint. */
 function fibre(random: () => number, scale: number) {
   const length = (9 + random() * 16) * scale;
-  const angle = random() * Math.PI * 2;
+  const angle = random() * TAU;
   const dx = Math.cos(angle) * length;
   const dy = Math.sin(angle) * length;
   const bend = (random() - 0.5) * length * 0.9;
   const cx = dx / 2 - Math.sin(angle) * bend;
   const cy = dy / 2 + Math.cos(angle) * bend;
-  return `M0 0q${round(cx)} ${round(cy)} ${round(dx)} ${round(dy)}`;
+  return `M0 0q${round1(cx)} ${round1(cy)} ${round1(dx)} ${round1(dy)}`;
 }
 
-/** An irregular granule of rubber. */
 function granule(random: () => number, radius: number) {
   const corners = 6 + Math.floor(random() * 3);
   let d = "";
   for (let corner = 0; corner < corners; corner++) {
-    const angle = (corner / corners) * Math.PI * 2 + random() * 0.45;
+    const angle = (corner / corners) * TAU + random() * 0.45;
     const reach = radius * (0.7 + random() * 0.45);
-    d += `${corner ? "L" : "M"}${round(Math.cos(angle) * reach)} ${round(Math.sin(angle) * reach)}`;
+    d += `${corner ? "L" : "M"}${round1(Math.cos(angle) * reach)} ${round1(Math.sin(angle) * reach)}`;
   }
   return `${d}Z`;
 }
 
-/** A rising, wavering wisp of heat. */
 function wisp(random: () => number, height: number) {
   const sway = (2.5 + random() * 3.5) * (random() < 0.5 ? -1 : 1);
   const step = height / 4;
-  return `M0 0q${round(sway)} ${round(-step / 2)} 0 ${round(-step)}t0 ${round(-step)}t0 ${round(-step)}t0 ${round(-step)}`;
+  return `M0 0q${round1(sway)} ${round1(-step / 2)} 0 ${round1(-step)}t0 ${round1(-step)}t0 ${round1(-step)}t0 ${round1(-step)}`;
 }
 
-/** Each kind's layers, far to near: how many particles, how big, what colour, how fast. */
 function layersOf(kind: AirSampleKind, field: number): readonly Layer[] {
   const random = seeded({ lint: 11, heat: 23, dust: 37, rubber: 41 }[kind] * 1000 + field);
   const area = (field / 400) ** 2;
   const count = (n: number) => Math.max(3, Math.round(n * area));
-  const spot = () => ({ x: round(random() * field), y: round(random() * field) });
+  const spot = () => ({ x: round1(random() * field), y: round1(random() * field) });
   const specks = (n: number, min: number, max: number): Particle[] =>
     Array.from({ length: count(n) }, () => ({
       shape: "circle",
-      r: round(min + random() * (max - min)),
+      r: round1(min + random() * (max - min)),
       ...spot(),
     }));
   const paths = (n: number, draw: () => string): Particle[] =>
@@ -147,7 +126,6 @@ function layersOf(kind: AirSampleKind, field: number): readonly Layer[] {
   }
 }
 
-/** A particle and, where it reaches over an edge, its twin on the other side (the field tiles). */
 function placements(particle: Particle, field: number, vertical: boolean) {
   const along = vertical ? particle.y : particle.x;
   const shifts = [0];
@@ -189,7 +167,6 @@ function Field({ layer, field, vertical }: { layer: Layer; field: number; vertic
   );
 }
 
-/** The airflow the particles ride: a few still streamlines across the lens. */
 function Streamlines({ field }: { field: number }) {
   const lines = field >= 400 ? [0.22, 0.38, 0.54, 0.7, 0.84] : [0.3, 0.55, 0.78];
   return (
@@ -201,12 +178,12 @@ function Streamlines({ field }: { field: number }) {
       strokeWidth={field >= 400 ? 1 : 0.8}
     >
       {lines.map((at, index) => {
-        const y = round(field * at);
+        const y = round1(field * at);
         const swing = field * 0.035 * (index % 2 ? -1 : 1);
         return (
           <path
             key={at}
-            d={`M${-field * 0.05} ${y}C${field * 0.3} ${round(y - swing)} ${field * 0.62} ${round(y + swing)} ${field * 1.05} ${y}`}
+            d={`M${-field * 0.05} ${y}C${field * 0.3} ${round1(y - swing)} ${field * 0.62} ${round1(y + swing)} ${field * 1.05} ${y}`}
           />
         );
       })}
@@ -223,17 +200,20 @@ export function AirSample({
   style,
 }: {
   kind: AirSampleKind;
-  /** The size of the field seen, in drawing units: a smaller lens sees a smaller field, magnified. */
   field?: number;
-  /** Holds the drift (a sample out of sight). */
   paused?: boolean;
   crosshair?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
   const vertical = kind === "heat";
+  const lens = useRef<HTMLDivElement>(null);
+  const near = useInView(lens, { rootMargin: NEAR_VIEWPORT, once: true });
+  const ready = useDeferredRender(near);
+
   return (
     <div
+      ref={lens}
       aria-hidden
       data-kind={kind}
       data-paused={paused || undefined}
@@ -244,26 +224,27 @@ export function AirSample({
       )}
     >
       <Streamlines field={field} />
-      {layersOf(kind, field).map((layer, index) => (
-        <div
-          key={index}
-          style={{ ["--sample-seconds" as string]: `${layer.seconds}s` } as CSSProperties}
-          className={cn(
-            "air-sample-layer absolute top-0 left-0 flex",
-            vertical ? "h-[200%] w-full flex-col" : "h-full w-[200%]",
-          )}
-        >
-          <Field layer={layer} field={field} vertical={vertical} />
-          <Field layer={layer} field={field} vertical={vertical} />
-        </div>
-      ))}
+      {ready
+        ? layersOf(kind, field).map((layer, index) => (
+            <div
+              key={index}
+              style={{ "--sample-seconds": `${layer.seconds}s` }}
+              className={cn(
+                "air-sample-layer absolute top-0 left-0 flex",
+                vertical ? "h-[200%] w-full flex-col" : "h-full w-[200%]",
+              )}
+            >
+              <Field layer={layer} field={field} vertical={vertical} />
+              <Field layer={layer} field={field} vertical={vertical} />
+            </div>
+          ))
+        : null}
       {crosshair ? (
         <>
           <span className="absolute inset-x-[7%] top-1/2 h-px bg-ink-950/7" />
           <span className="absolute inset-y-[7%] left-1/2 w-px bg-ink-950/7" />
         </>
       ) : null}
-      {/* The lens's rim, and the depth of the glass. */}
       <span className="absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgb(5_10_18/0.09),inset_0_14px_34px_rgb(5_10_18/0.07)]" />
     </div>
   );

@@ -1,9 +1,3 @@
-/**
- * How an enquiry runs, and what the quote form asks. Imported by the form (a Client Component), so
- * it stays free of the product and industry modules.
- */
-
-/** From first message to proposal (the contact page and the closing call to action). */
 export const enquirySteps = [
   {
     title: "Share your requirements",
@@ -16,10 +10,6 @@ export const enquirySteps = [
   { title: "Detailed proposal", body: "A custom-engineered system with a clear scope." },
 ] as const;
 
-/**
- * What the visitor needs: the form's first question (`short` on its switch, `hint` under it), how
- * their message opens, and how the equipment question is put for it.
- */
 export const enquiryNeeds = [
   {
     value: "quote",
@@ -52,10 +42,6 @@ export const enquiryNeeds = [
 
 export type EnquiryNeed = (typeof enquiryNeeds)[number]["value"];
 
-/**
- * The visitor's plant, and how its size is usually told. Textile values match the industry slugs,
- * so an industry page can preselect.
- */
 export const plantTypes = [
   { value: "ginning", label: "Cotton ginning", size: "Gins, or hall area" },
   { value: "spinning", label: "Spinning mill", size: "Spindles, or hall area" },
@@ -68,7 +54,6 @@ export const plantTypes = [
 
 export type PlantType = (typeof plantTypes)[number]["value"];
 
-/** Whole systems, offered before single products; `industry` is the system's industry page. */
 export const completeSystems = [
   {
     value: "system:air-humidification",

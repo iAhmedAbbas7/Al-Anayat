@@ -3,14 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { scopeLabels } from "@/content/projects";
 import type { RegisterEntry } from "@/content/register";
 import type { ProjectScope } from "@/content/types";
-
-/**
- * One plan of a mill, the same for every project, with the parts a project covered picked out: its
- * humidification plants (as many as it had) and the air they send over the looms (as many as it
- * served), PLC control, the return air to the filtration plant, the power house, the A/C plant and
- * energy-saving fans. The rest stays dashed. Plan view, not to scale; `data-scope` drives it (see
- * globals.css).
- */
+import { round1 } from "@/lib/math";
 
 interface Box {
   readonly x: number;
@@ -27,39 +20,34 @@ const CONTROL: Box = { x: 32, y: 412, w: 188, h: 52 };
 const HALL: Box = { x: 244, y: 36, w: 352, h: 428 };
 const FILTER: Box = { x: 628, y: 36, w: 140, h: 188 };
 const POWER: Box = { x: 628, y: 276, w: 140, h: 188 };
-/** Where the looms stand: clear of the supply header, the return trench and the sensor line. */
 const FLOOR: Box = { x: 274, y: 74, w: 290, h: 334 };
 
-/** Supply air: a header along the hall's west wall, and ducts across the hall under the roof. */
 const HEADER_X = 260;
 const DUCTS = [112, 196, 280, 364];
 const DUCT_END = 566;
 const DIFFUSERS = [284, 324, 364, 404, 444, 484, 524, 564];
-/** Return air: a trench along the east wall, out to the filtration plant. */
 const TRENCH_X = 582;
 const RETURN_Y = 128;
 const GRILLS = [400, 348, 296, 244, 192];
-/** Humidity and temperature sensors along the south wall, wired to the PLC. */
 const SENSOR_Y = 436;
 const SENSORS = [330, 426, 522];
 
-const round = (value: number) => Math.round(value * 10) / 10;
-const at = (x: number, y: number) =>
-  ({ left: `${(x / VIEW.width) * 100}%`, top: `${(y / VIEW.height) * 100}%` }) as CSSProperties;
+const at = (x: number, y: number): CSSProperties => ({
+  left: `${(x / VIEW.width) * 100}%`,
+  top: `${(y / VIEW.height) * 100}%`,
+});
 
-/** The plant room's washers, stacked: as many as the project had, each the depth a washer takes. */
 function bays(count: number) {
   const gap = count > 4 ? 7 : 12;
   const height = Math.min(84, (PLANT.h - 40 - gap * (count - 1)) / count);
   const stack = count * height + gap * (count - 1);
   const top = PLANT.y + (PLANT.h - stack) / 2;
   return Array.from({ length: count }, (_, index) => {
-    const y = round(top + index * (height + gap));
-    return { y, h: round(height), cy: round(y + height / 2) };
+    const y = round1(top + index * (height + gap));
+    return { y, h: round1(height), cy: round1(y + height / 2) };
   });
 }
 
-/** The looms in rows, west to east; the fewer there are, the more floor each has. */
 function looms(count: number) {
   const columns = Math.ceil(Math.sqrt((count * FLOOR.w) / FLOOR.h / 1.25));
   const rows = Math.ceil(count / columns);
@@ -71,10 +59,10 @@ function looms(count: number) {
     const column = index % columns;
     const row = Math.floor(index / columns);
     return {
-      x: round(FLOOR.x + column * cellW + (cellW - w) / 2),
-      y: round(FLOOR.y + row * cellH + (cellH - h) / 2),
-      w: round(w),
-      h: round(h),
+      x: round1(FLOOR.x + column * cellW + (cellW - w) / 2),
+      y: round1(FLOOR.y + row * cellH + (cellH - h) / 2),
+      w: round1(w),
+      h: round1(h),
       column,
     };
   });
@@ -84,39 +72,37 @@ function Room({ box, className = "plan-room" }: { box: Box; className?: string }
   return <rect className={className} x={box.x} y={box.y} width={box.w} height={box.h} rx={6} />;
 }
 
-/** A fan's casing and impeller; the impeller turns while the fan runs. */
 function Fan({ x, y, r }: { x: number; y: number; r: number }) {
   const blades = [0, 1, 2, 3]
     .map((blade) => {
       const angle = (blade * Math.PI) / 2;
       const bend = angle + 0.75;
-      return `M${x} ${y}Q${round(x + Math.cos(bend) * r * 0.62)} ${round(y + Math.sin(bend) * r * 0.62)} ${round(x + Math.cos(angle) * r * 0.82)} ${round(y + Math.sin(angle) * r * 0.82)}`;
+      return `M${x} ${y}Q${round1(x + Math.cos(bend) * r * 0.62)} ${round1(y + Math.sin(bend) * r * 0.62)} ${round1(x + Math.cos(angle) * r * 0.82)} ${round1(y + Math.sin(angle) * r * 0.82)}`;
     })
     .join("");
   return (
     <g className="plan-fan">
-      <circle cx={x} cy={y} r={round(r)} />
-      <path d={blades} style={{ transformOrigin: `${x}px ${y}px` }} />
+      <circle cx={x} cy={y} r={round1(r)} />
+      <path d={blades} className="plan-blades" style={{ transformOrigin: `${x}px ${y}px` }} />
     </g>
   );
 }
 
-/** An air washer in plan, air from west to east: louvre, two spray banks, eliminator, fan. */
 const WASHER = { x: 44, w: 164 } as const;
 
 function Washer({ y, h, cy }: { y: number; h: number; cy: number }) {
   const nozzles = Math.max(2, Math.floor((h - 10) / 8));
   const reach = ((nozzles - 1) * 8) / 2;
-  const louvre = round(Math.min(h * 0.3, 26));
+  const louvre = round1(Math.min(h * 0.3, 26));
   const folds = Math.max(2, Math.floor((h * 0.62) / 8));
-  let eliminator = `M130 ${round(cy - folds * 4)}`;
+  let eliminator = `M130 ${round1(cy - folds * 4)}`;
   for (let fold = 0; fold < folds; fold++) eliminator += "l5 4l-5 4";
   return (
     <g>
       <rect className="plan-unit" x={WASHER.x} y={y} width={WASHER.w} height={h} rx={3} />
       <path
         className="plan-kit"
-        d={[52, 57, 62].map((x) => `M${x} ${round(cy - louvre)}V${round(cy + louvre)}`).join("")}
+        d={[52, 57, 62].map((x) => `M${x} ${round1(cy - louvre)}V${round1(cy + louvre)}`).join("")}
       />
       {[92, 108].flatMap((x) =>
         Array.from({ length: nozzles }, (_, index) => (
@@ -124,7 +110,7 @@ function Washer({ y, h, cy }: { y: number; h: number; cy: number }) {
             key={`${x}-${index}`}
             className="plan-dot"
             cx={x}
-            cy={round(cy - reach + index * 8)}
+            cy={round1(cy - reach + index * 8)}
             r={1.5}
           />
         )),
@@ -155,7 +141,6 @@ function Tag({
   );
 }
 
-/** What the hall holds, as far as the project says. */
 function hallLabel(entry: RegisterEntry) {
   const platform = entry.loomPlatform ? `${entry.loomPlatform} looms` : null;
   if (entry.looms) return platform ? `${entry.looms} ${platform}` : `${entry.looms} looms`;
@@ -190,7 +175,6 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
           </pattern>
         </defs>
 
-        {/* ---------- The hall: the looms, or its floor where the project gives no count ---------- */}
         <rect className="plan-hall" x={HALL.x} y={HALL.y} width={HALL.w} height={HALL.h} rx={6} />
         {entry.looms ? (
           <g key={entry.number}>
@@ -203,7 +187,7 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
                 width={loom.w}
                 height={loom.h}
                 rx={1.5}
-                style={{ ["--c" as string]: loom.column } as CSSProperties}
+                style={{ "--c": loom.column }}
               />
             ))}
           </g>
@@ -220,7 +204,6 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
           />
         )}
 
-        {/* ---------- A/C plant: two chillers, chilled water down to the washers ---------- */}
         <g data-s="ac-upgrade">
           <Room box={AC} />
           {[46, 130].map((x) => (
@@ -234,7 +217,6 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
           <path className="plan-flow" d="M108 104V140M120 140V104" />
         </g>
 
-        {/* ---------- Humidification: the washers, and the air they send over the looms ---------- */}
         <g data-s="humidification">
           <Room box={PLANT} />
           <g key={plants} className="plan-swap">
@@ -251,7 +233,6 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
           <path className="plan-flow" d={supply} />
         </g>
 
-        {/* ---------- PLC control: the panel, wired to each washer and to the hall's sensors ---------- */}
         <g data-s="automation">
           <Room box={CONTROL} />
           <rect className="plan-unit" x={46} y={422} width={54} height={28} rx={3} />
@@ -273,7 +254,6 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
           ))}
         </g>
 
-        {/* ---------- Filtration: return air down the trench to the drum filter, out by its fan ---------- */}
         <g data-s="filtration">
           <Room box={FILTER} />
           <path className="plan-duct" d={trench} />
@@ -293,7 +273,7 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
             className="plan-kit"
             d={[-18, -6, 6, 18]
               .map((dy) => {
-                const half = round(Math.sqrt(30 ** 2 - dy ** 2));
+                const half = round1(Math.sqrt(30 ** 2 - dy ** 2));
                 return `M${688 - half} ${110 + dy}H${688 + half}`;
               })
               .join("")}
@@ -303,7 +283,6 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
           <path className="plan-flow" d={`${trench}M748 178H796`} />
         </g>
 
-        {/* ---------- Power house: two gensets, fresh air in, exhaust fans out ---------- */}
         <g data-s="power-house">
           <Room box={POWER} />
           {[312, 392].map((y) => (
@@ -322,13 +301,11 @@ export function MillPlan({ entry, hatchId }: { entry: RegisterEntry; hatchId: st
         </g>
       </svg>
 
-      {/* Tags, in HTML so they stay crisp and legible at any size. */}
       <Tag x={HALL.x + 12} y={HALL.y} tone="plain">
         <span key={entry.number} className="block animate-rise-in motion-reduce:animate-none">
           {hallLabel(entry)}
         </span>
       </Tag>
-      {/* On a room's edge: the top, or the bottom where the top is taken. */}
       {(
         [
           ["ac-upgrade", 44, AC.y],

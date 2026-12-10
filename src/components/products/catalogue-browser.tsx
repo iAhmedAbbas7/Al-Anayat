@@ -1,12 +1,16 @@
 "use client";
 
 import { Check, ChevronDown, Phone, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 
 import { Container } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
+import { twoDigits } from "@/lib/format";
+import { prefersReducedMotion, revealDelay } from "@/lib/motion";
+import { watchScroll } from "@/lib/scroll";
 
-import { ProductCard, type ProductCardData } from "./product-card";
+import type { ProductCardData } from "./card-data";
+import { ProductCard } from "./product-card";
 
 export interface CatalogueFamily {
   slug: string;
@@ -15,7 +19,7 @@ export interface CatalogueFamily {
   summary: string;
 }
 
-export interface CatalogueApplication {
+interface CatalogueApplication {
   slug: string;
   label: string;
 }
@@ -26,9 +30,7 @@ export interface CatalogueProduct extends ProductCardData {
 }
 
 interface SpyState {
-  /** Index (in `families`) of the family crossing the reading line. */
   index: number;
-  /** 0–1: how far the reader is through that family. */
   progress: number;
 }
 
@@ -44,18 +46,8 @@ interface MenuOption {
 }
 
 const ALL = "all";
-/** Page-specific ids: visited pages stay mounted, so ids must not depend on tree position. */
 const MENU_ID = "catalogue-application-menu";
 
-const pad = (value: number) => String(value).padStart(2, "0");
-const delay = (ms: number) => ({ ["--reveal-delay" as string]: `${ms}ms` }) as CSSProperties;
-const motionOk = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/**
- * The full catalogue, grouped by family. One sticky bar serves every screen size: family tabs whose
- * underline slides to the family being read and fills with progress through it, and an application
- * menu. Filtering re-runs the reveal so results arrive, not just appear.
- */
 export function CatalogueBrowser({
   families,
   products,
@@ -75,7 +67,9 @@ export function CatalogueBrowser({
   const tabsRef = useRef<HTMLUListElement>(null);
 
   const visible =
-    application === ALL ? products : products.filter((product) => product.industries.includes(application));
+    application === ALL
+      ? products
+      : products.filter((product) => product.industries.includes(application));
   const groups = families.map((family, index) => ({
     family,
     index,
@@ -93,13 +87,10 @@ export function CatalogueBrowser({
     ? `Showing ${visible.length} of ${products.length} products for ${activeLabel}`
     : `Showing all ${products.length} products`;
 
-  // Scroll spy: the family crossing 38% of the viewport is active, with progress through it.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    let frame = 0;
     const measure = () => {
-      frame = 0;
       const sections = root.querySelectorAll<HTMLElement>("[data-family-section]");
       if (!sections.length) return;
       const line = window.innerHeight * 0.38;
@@ -111,23 +102,14 @@ export function CatalogueBrowser({
       const progress = Math.min(1, Math.max(0, (line - rect.top) / rect.height));
       const index = Number(current.dataset.index);
       setSpy((previous) =>
-        previous.index === index && Math.abs(previous.progress - progress) < 0.004 ? previous : { index, progress },
+        previous.index === index && Math.abs(previous.progress - progress) < 0.004
+          ? previous
+          : { index, progress },
       );
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
+    return watchScroll(measure);
   }, [application]);
 
-  // Slide the underline to the active tab; re-measure when labels resize (fonts, counts, viewport).
   useEffect(() => {
     const list = tabsRef.current;
     if (!list) return;
@@ -145,21 +127,22 @@ export function CatalogueBrowser({
     return () => observer.disconnect();
   }, [spy.index, application]);
 
-  // On narrow screens the tabs scroll: keep the active one centred.
   useEffect(() => {
     const scroller = scrollerRef.current;
     const label = tabsRef.current?.querySelector<HTMLElement>(`[data-tab="${spy.index}"]`);
     if (!scroller || !label || scroller.scrollWidth <= scroller.clientWidth) return;
     const left = label.offsetLeft - (scroller.clientWidth - label.offsetWidth) / 2;
-    scroller.scrollTo({ left: Math.max(0, left), behavior: motionOk() ? "smooth" : "auto" });
+    scroller.scrollTo({
+      left: Math.max(0, left),
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
   }, [spy.index]);
 
   const choose = (next: string) => {
     setApplication(next);
-    // If the reader is deep in the catalogue, bring the first results into view.
     const root = rootRef.current;
     if (root && root.getBoundingClientRect().top < 0) {
-      root.scrollIntoView({ behavior: motionOk() ? "smooth" : "auto", block: "start" });
+      root.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
     }
   };
 
@@ -170,7 +153,7 @@ export function CatalogueBrowser({
           <nav aria-label="Catalogue families" className="-ml-3 min-w-0 flex-1 sm:-ml-3.5">
             <div
               ref={scrollerRef}
-              className="overflow-x-auto mask-[linear-gradient(to_right,black_82%,transparent)] [scrollbar-width:none] sm:mask-none [&::-webkit-scrollbar]:hidden"
+              className="scrollbar-none overflow-x-auto mask-[linear-gradient(to_right,black_82%,transparent)] sm:mask-none [&::-webkit-scrollbar]:hidden"
             >
               <div className="relative w-max">
                 <ul ref={tabsRef} className="flex">
@@ -182,7 +165,7 @@ export function CatalogueBrowser({
                         <span
                           className={cn(
                             "rounded-full px-1.5 py-px font-mono text-[0.62rem] leading-4 tabular-nums transition-colors duration-300",
-                            active ? "bg-ink-950 text-white" : "bg-steel-200/60 text-steel-600",
+                            active ? "bg-ink-950 text-white" : "bg-steel-200/60 text-steel-700",
                             !items.length && "bg-steel-100 text-steel-400",
                           )}
                         >
@@ -198,7 +181,7 @@ export function CatalogueBrowser({
                             aria-current={active ? "location" : undefined}
                             className={cn(
                               "flex h-14 items-center px-3 text-[0.86rem] font-medium whitespace-nowrap transition-colors duration-300 sm:h-16 sm:px-3.5 sm:text-[0.9rem]",
-                              active ? "text-ink-950" : "text-steel-500 hover:text-ink-950",
+                              active ? "text-ink-950" : "text-steel-600 hover:text-ink-950",
                             )}
                           >
                             {label}
@@ -221,7 +204,11 @@ export function CatalogueBrowser({
                     "pointer-events-none absolute bottom-0 left-0 h-0.5 overflow-hidden rounded-full bg-brand-500/15 transition-[translate,width,opacity] duration-500 ease-out-expo",
                     indicator ? "opacity-100" : "opacity-0",
                   )}
-                  style={indicator ? { width: indicator.width, translate: `${indicator.left}px 0` } : undefined}
+                  style={
+                    indicator
+                      ? { width: indicator.width, translate: `${indicator.left}px 0` }
+                      : undefined
+                  }
                 >
                   <span
                     className="block h-full rounded-full bg-brand-500 transition-[width] duration-200 ease-out"
@@ -250,8 +237,9 @@ export function CatalogueBrowser({
         {activeLabel ? (
           <p className="mb-10 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-steel-600 lg:mb-12">
             <span>
-              Showing <strong className="font-semibold text-ink-950">{visible.length}</strong> of {products.length}{" "}
-              products for <strong className="font-semibold text-ink-950">{activeLabel}</strong>
+              Showing <strong className="font-semibold text-ink-950">{visible.length}</strong> of{" "}
+              {products.length} products for{" "}
+              <strong className="font-semibold text-ink-950">{activeLabel}</strong>
             </span>
             <button
               type="button"
@@ -266,7 +254,6 @@ export function CatalogueBrowser({
         <div className="flex flex-col gap-16 sm:gap-20 lg:gap-24">
           {groups.map(({ family, index, items }) =>
             items.length ? (
-              // Keyed by the filter so a new selection re-runs the scroll reveal.
               <FamilySection
                 key={`${family.slug}:${application}`}
                 family={family}
@@ -282,10 +269,6 @@ export function CatalogueBrowser({
   );
 }
 
-/**
- * Disclosure menu for the application filter. Each option shows how much of the range it covers, so
- * the menu doubles as a quick read of where the products are used.
- */
 function ApplicationMenu({
   options,
   value,
@@ -306,15 +289,17 @@ function ApplicationMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const focusOnOpen = useRef(false);
 
-  const optionButtons = () => Array.from(wrapRef.current?.querySelectorAll<HTMLButtonElement>("[data-option]") ?? []);
+  const optionButtons = () =>
+    Array.from(wrapRef.current?.querySelectorAll<HTMLButtonElement>("[data-option]") ?? []);
 
-  // Close on a click outside; when opened from the keyboard, move focus to the selected option.
   useEffect(() => {
     if (!open) return;
     if (focusOnOpen.current) {
       focusOnOpen.current = false;
       const buttons = optionButtons();
-      (buttons.find((button) => button.getAttribute("aria-pressed") === "true") ?? buttons[0])?.focus();
+      (
+        buttons.find((button) => button.getAttribute("aria-pressed") === "true") ?? buttons[0]
+      )?.focus();
     }
     const onPointerDown = (event: PointerEvent) => {
       if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
@@ -364,7 +349,6 @@ function ApplicationMenu({
     buttons[next]?.focus();
   };
 
-  // Tabbing away closes the menu (pointer clicks outside are handled above).
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget;
     if (open && next instanceof Node && !event.currentTarget.contains(next)) setOpen(false);
@@ -375,7 +359,9 @@ function ApplicationMenu({
       <div
         className={cn(
           "flex items-center rounded-full ring-1 transition-colors duration-300",
-          activeLabel ? "bg-ink-950 text-white ring-ink-950" : "bg-white text-ink-950 ring-line hover:ring-steel-300",
+          activeLabel
+            ? "bg-ink-950 text-white ring-ink-950"
+            : "bg-white text-ink-950 ring-line hover:ring-steel-300",
         )}
       >
         <button
@@ -386,14 +372,17 @@ function ApplicationMenu({
           onClick={() => setOpen((previous) => !previous)}
           className="inline-flex h-10 items-center gap-2 rounded-full pr-3 pl-3.5 text-[0.84rem] font-medium sm:gap-2.5 sm:pr-3.5 sm:pl-4"
         >
-          <SlidersHorizontal aria-hidden className={cn("size-3.5", activeLabel ? "text-brand-300" : "text-steel-600")} />
+          <SlidersHorizontal
+            aria-hidden
+            className={cn("size-3.5", activeLabel ? "text-brand-300" : "text-steel-600")}
+          />
           {activeLabel ? (
             <span className="max-w-32 truncate sm:max-w-none">{activeLabel}</span>
           ) : (
             <>
               <span className="sm:hidden">Filter</span>
               <span className="hidden sm:inline">
-                <span className="text-steel-500">Application:</span> All
+                <span className="text-steel-600">Application:</span> All
               </span>
             </>
           )}
@@ -424,13 +413,12 @@ function ApplicationMenu({
         inert={!open}
         className={cn(
           "absolute top-full right-0 mt-3 w-[min(21rem,calc(100vw-2.5rem))] origin-top-right rounded-[1.35rem] bg-white p-2 shadow-[0_32px_64px_-28px_rgb(8_17_28/0.4)] ring-1 ring-line duration-300 ease-out-expo",
-          // Visible at once when opening (so focus can move in); hidden only after the fade when closing.
           open
             ? "visible translate-y-0 scale-100 opacity-100 transition-[opacity,scale,translate]"
             : "invisible -translate-y-1 scale-[0.97] opacity-0 transition-[opacity,scale,translate,visibility]",
         )}
       >
-        <p className="px-3 pt-2.5 pb-2 font-mono text-[0.62rem] tracking-[0.16em] text-steel-500 uppercase">
+        <p className="px-3 pt-2.5 pb-2 font-mono text-[0.62rem] tracking-[0.16em] text-steel-600 uppercase">
           Filter by application
         </p>
         <ul aria-label="Applications">
@@ -452,22 +440,32 @@ function ApplicationMenu({
                     aria-hidden
                     className={cn(
                       "flex size-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200",
-                      checked ? "bg-brand-600 text-white" : "ring-1 ring-steel-300 group-hover:ring-steel-400",
+                      checked
+                        ? "bg-brand-600 text-white"
+                        : "ring-1 ring-steel-300 group-hover:ring-steel-400",
                     )}
                   >
                     {checked ? <Check className="size-3" strokeWidth={3} /> : null}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className={cn("text-[0.9rem] font-medium", checked ? "text-brand-800" : "text-ink-950")}>
+                      <span
+                        className={cn(
+                          "text-[0.9rem] font-medium",
+                          checked ? "text-brand-800" : "text-ink-950",
+                        )}
+                      >
                         {option.label}
                       </span>
-                      <span className="font-mono text-[0.66rem] text-steel-500 tabular-nums">
+                      <span className="font-mono text-[0.66rem] text-steel-600 tabular-nums">
                         {option.count}
                         <span className="sr-only"> products</span>
                       </span>
                     </span>
-                    <span aria-hidden className="mt-1.5 block h-1 overflow-hidden rounded-full bg-steel-100">
+                    <span
+                      aria-hidden
+                      className="mt-1.5 block h-1 overflow-hidden rounded-full bg-steel-100"
+                    >
                       <span
                         className={cn(
                           "block h-full rounded-full transition-colors duration-200",
@@ -520,7 +518,8 @@ function FamilySection({
       <header className="reveal flex flex-col gap-4 border-b border-line pb-6 md:flex-row md:items-end md:justify-between md:gap-12">
         <div>
           <p className="font-mono text-[0.68rem] tracking-[0.16em] text-brand-700 uppercase">
-            {pad(index + 1)} / {pad(total)} · {items.length} {items.length === 1 ? "product" : "products"}
+            {twoDigits(index + 1)} / {twoDigits(total)} · {items.length}{" "}
+            {items.length === 1 ? "product" : "products"}
           </p>
           <h2
             id={titleId}
@@ -529,13 +528,18 @@ function FamilySection({
             {family.name}
           </h2>
         </div>
-        <p className="max-w-md text-sm leading-relaxed text-pretty text-steel-600 md:text-right">{family.summary}</p>
+        <p className="max-w-md text-sm leading-relaxed text-pretty text-steel-600 md:text-right">
+          {family.summary}
+        </p>
       </header>
 
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3 lg:gap-6">
         {items.map((product, position) => (
-          <li key={product.slug} className="reveal" style={delay((position % 3) * 90)}>
-            <ProductCard product={product} sizes="(min-width: 1376px) 26rem, (min-width: 1024px) 30vw, 46vw" />
+          <li key={product.slug} className="reveal" style={revealDelay((position % 3) * 90)}>
+            <ProductCard
+              product={product}
+              sizes="(min-width: 1376px) 26rem, (min-width: 1024px) 30vw, 46vw"
+            />
           </li>
         ))}
       </ul>

@@ -1,25 +1,15 @@
-/**
- * A small QR code encoder after ISO/IEC 18004: byte mode, error correction level M, versions 1 to
- * 6. Enough for the short tel:, mailto: and wa.me addresses the contact page offers as codes; it
- * runs where the page is built, so no encoder ships to the browser.
- */
-
 const MAX_VERSION = 6;
-/** Level M, indexed by version: error correction codewords per block, and the number of blocks. */
 const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16];
 const BLOCKS = [0, 1, 1, 1, 2, 2, 4];
 
-/** Modules left for data and error correction once the function patterns are drawn. */
 function rawModules(version: number) {
   const base = (16 * version + 128) * version + 64;
-  // From version 2 on, one alignment pattern (its timing-pattern overlap already counted).
   return version >= 2 ? base - 25 : base;
 }
 
 const dataCodewords = (version: number) =>
   Math.floor(rawModules(version) / 8) - ECC_PER_BLOCK[version] * BLOCKS[version];
 
-/** Multiplication in GF(2^8), reduced by the QR polynomial x^8 + x^4 + x^3 + x^2 + 1. */
 function multiply(x: number, y: number) {
   let product = 0;
   for (let bit = 7; bit >= 0; bit--) {
@@ -29,7 +19,6 @@ function multiply(x: number, y: number) {
   return product;
 }
 
-/** The Reed-Solomon generator polynomial of the given degree (leading term dropped). */
 function generator(degree: number) {
   const result = Array.from({ length: degree }, (_, index): number =>
     index === degree - 1 ? 1 : 0,
@@ -45,7 +34,6 @@ function generator(degree: number) {
   return result;
 }
 
-/** Error correction codewords for one block of data. */
 function remainder(data: readonly number[], divisor: readonly number[]) {
   const result = divisor.map(() => 0);
   for (const byte of data) {
@@ -58,7 +46,6 @@ function remainder(data: readonly number[], divisor: readonly number[]) {
   return result;
 }
 
-/** Splits the data into blocks, adds each block's error correction and interleaves the lot. */
 function interleave(data: readonly number[], version: number) {
   const count = BLOCKS[version];
   const eccLength = ECC_PER_BLOCK[version];
@@ -75,7 +62,6 @@ function interleave(data: readonly number[], version: number) {
     );
     start += block.length;
     const ecc = remainder(block, divisor);
-    // A placeholder keeps short and long blocks aligned; it is skipped when interleaving.
     if (index < shortBlocks) block.push(0);
     blocks.push([...block, ...ecc]);
   }
@@ -89,7 +75,6 @@ function interleave(data: readonly number[], version: number) {
   return result;
 }
 
-/** The eight data masks; `x` is the column, `y` the row. */
 const MASKS: readonly ((x: number, y: number) => boolean)[] = [
   (x, y) => (x + y) % 2 === 0,
   (_, y) => y % 2 === 0,
@@ -101,7 +86,6 @@ const MASKS: readonly ((x: number, y: number) => boolean)[] = [
   (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
 ];
 
-/** How hard a masked symbol is to read (lower is better): long runs, blocks, finder look-alikes, balance. */
 function penalty(modules: readonly (readonly boolean[])[]) {
   const size = modules.length;
   let score = 0;
@@ -147,15 +131,12 @@ function penalty(modules: readonly (readonly boolean[])[]) {
   return score;
 }
 
-export interface QrCode {
+interface QrCode {
   readonly version: number;
-  /** Modules per side (no quiet zone). */
   readonly size: number;
-  /** `modules[y][x]` is true where the module is dark. */
   readonly modules: readonly (readonly boolean[])[];
 }
 
-/** The smallest version that holds `text`. */
 export function qrVersion(text: string) {
   const length = new TextEncoder().encode(text).length;
   for (let version = 1; version <= MAX_VERSION; version++) {
@@ -164,16 +145,11 @@ export function qrVersion(text: string) {
   throw new Error(`Too long for a QR code here: "${text}"`);
 }
 
-/**
- * Encodes `text`, at `version` or the smallest that holds it if larger (codes meant to be shown
- * in turn share one version, so they share one size).
- */
 export function encodeQr(text: string, version = 1): QrCode {
   const bytes = new TextEncoder().encode(text);
   const used = Math.max(version, qrVersion(text));
   const capacity = dataCodewords(used) * 8;
 
-  // Byte mode, the length, the bytes; a terminator, padding to a byte, then the pad codewords.
   const bits: number[] = [];
   const push = (value: number, length: number) => {
     for (let bit = length - 1; bit >= 0; bit--) bits.push((value >>> bit) & 1);
@@ -199,7 +175,6 @@ export function encodeQr(text: string, version = 1): QrCode {
     reserved[y][x] = true;
   };
 
-  // Timing patterns, then the three finders with their separators over them.
   for (let index = 0; index < size; index++) {
     set(6, index, index % 2 === 0);
     set(index, 6, index % 2 === 0);
@@ -218,7 +193,6 @@ export function encodeQr(text: string, version = 1): QrCode {
       }
     }
   }
-  // Up to version 6 there is one alignment pattern, near the bottom-right corner.
   if (used >= 2) {
     for (let dy = -2; dy <= 2; dy++) {
       for (let dx = -2; dx <= 2; dx++) {
@@ -227,7 +201,6 @@ export function encodeQr(text: string, version = 1): QrCode {
     }
   }
 
-  // Level M (00) and the mask, BCH-protected and XORed with the fixed pattern; drawn twice.
   const drawFormat = (mask: number) => {
     const data = mask;
     let rem = data;
@@ -245,7 +218,6 @@ export function encodeQr(text: string, version = 1): QrCode {
   };
   drawFormat(0);
 
-  // The codewords, in two-module columns zigzagging up and down from the bottom-right corner.
   let index = 0;
   for (let right = size - 1; right >= 1; right -= 2) {
     if (right === 6) right = 5;
@@ -269,7 +241,6 @@ export function encodeQr(text: string, version = 1): QrCode {
     }
   };
 
-  // Keep the mask that reads best (masking twice undoes it).
   let best = 0;
   let lowest = Infinity;
   for (let mask = 0; mask < MASKS.length; mask++) {
@@ -285,12 +256,10 @@ export function encodeQr(text: string, version = 1): QrCode {
   return { version: used, size, modules };
 }
 
-/** Whether a module belongs to one of the three finders (with its separator). */
 export function inFinder(size: number, x: number, y: number) {
   return (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
 }
 
-/** An SVG path of the dark modules that `include` keeps, one rectangle per horizontal run. */
 export function qrPath(code: QrCode, include: (x: number, y: number) => boolean = () => true) {
   const parts: string[] = [];
   code.modules.forEach((row, y) => {

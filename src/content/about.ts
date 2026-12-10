@@ -1,13 +1,6 @@
-import { routes } from "./navigation";
+import { routes } from "./routes";
 import { projects } from "./projects";
 
-/**
- * The about page's words: the client's own company profile, vision and mission (from its current
- * site), edited for the web. Nothing here goes beyond what the client publishes; the figures shown
- * beside it are derived from the catalogue and the published reference list.
- */
-
-/** The four disciplines the company specialises in, in the client's order. */
 export const disciplines = [
   "Air conditioning",
   "Automated heating",
@@ -25,7 +18,6 @@ export const profile = {
 export const vision =
   "To be the leader in air conditioning, automated heating, ventilation and waste collection systems for the textile, power, paper and tyre industries, through innovation, sustainability and customised solutions.";
 
-/** What the vision commits the company to, each in the client's words. */
 export const commitments = [
   {
     title: "Innovation",
@@ -41,16 +33,13 @@ export const commitments = [
   },
 ] as const;
 
-/** What a sector puts into its air: each drawn as a different sample. */
 export type AirSampleKind = "lint" | "heat" | "dust" | "rubber";
 
 export interface Sector {
   readonly slug: string;
   readonly name: string;
   readonly sample: AirSampleKind;
-  /** What the air carries there. */
   readonly inAir: string;
-  /** The systems fitted there. */
   readonly systems: readonly string[];
   readonly body: string;
   readonly href: string;
@@ -61,16 +50,10 @@ const powerHouseProjects = projects.filter((project) =>
   project.scopes.includes("power-house"),
 ).length;
 
-/** A small count in words, as prose writes it ("eight of the projects"); larger ones stay figures. */
 const inWords = (count: number) =>
   ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][count] ??
   String(count);
 
-/**
- * The industries the company serves (its profile names all four), with what each puts into its air.
- * Paper and tyre mills: the client recommends waste collection there, as it removes dust and rubber
- * particles. Power houses: the reference list counts the power-house ventilation it has delivered.
- */
 export const sectors: readonly Sector[] = [
   {
     slug: "textile",

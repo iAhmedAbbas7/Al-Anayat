@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Font families are provided by next/font as CSS variables on <html>. */
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -8,7 +7,6 @@
 }
 
 @theme {
-  /* Brand blue — scale derived from the logo's sky blue (#1898D0 = 500). */
   --color-brand-50: #eef8fd;
   --color-brand-100: #d7effa;
   --color-brand-200: #b0dff4;
@@ -21,28 +19,30 @@
   --color-brand-900: #134663;
   --color-brand-950: #0c2d42;
 
-  /* Steel — derived from the logo's grey (#A3AAAC = 400). */
   --color-steel-50: #f6f7f8;
   --color-steel-100: #edeff0;
   --color-steel-200: #dadee0;
   --color-steel-300: #bfc5c8;
   --color-steel-400: #a3aaac;
   --color-steel-500: #879093;
-  --color-steel-600: #6c7478;
+  --color-steel-600: #6a7276;
   --color-steel-700: #535b61;
   --color-steel-800: #3e4346;
   --color-steel-900: #26292b;
 
-  /* Ink — deep navy surfaces for dark sections. */
   --color-ink-950: #050a12;
   --color-ink-900: #08111c;
   --color-ink-800: #0d1a29;
   --color-ink-700: #142538;
   --color-ink-600: #1d3249;
 
-  /* Light surfaces. */
   --color-canvas: #f3f6f9;
   --color-line: #dfe6ec;
+
+  --color-whatsapp-400: #4ade80;
+  --color-whatsapp-500: #1f9d55;
+  --color-whatsapp-600: #17864a;
+  --color-whatsapp-700: #126b3b;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -105,16 +105,6 @@
   }
 }
 
-/* ---------- Typography system ---------- */
-@utility type-display {
-  font-family: var(--font-display);
-  font-stretch: 116%;
-  font-weight: 620;
-  font-size: clamp(2.6rem, 1.2rem + 5.2vw, 6.25rem);
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-}
-
 @utility type-hero {
   font-family: var(--font-display);
   font-stretch: 110%;
@@ -166,7 +156,6 @@
   text-transform: uppercase;
 }
 
-/* ---------- Surfaces & decoration ---------- */
 @utility bg-grid-dark {
   background-image:
     linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
@@ -181,18 +170,21 @@
   background-size: 72px 72px;
 }
 
-/* Cool studio backdrop for catalogue cards: white renders keep their edges against it. */
 @utility bg-stage-cool {
   background:
     radial-gradient(55% 40% at 50% 86%, rgb(24 152 208 / 0.09), transparent 72%),
     radial-gradient(95% 85% at 50% 32%, #f4f7fa 0%, #e8edf2 62%, #dfe6ec 100%);
 }
 
-/* Soft studio floor for transparent product renders. */
 @utility bg-stage {
   background:
     radial-gradient(70% 55% at 50% 62%, rgb(24 152 208 / 0.1), transparent 70%),
     radial-gradient(120% 90% at 50% 0%, #ffffff, var(--color-canvas));
+}
+
+@utility content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 @layer base {
@@ -226,11 +218,6 @@
     color: var(--color-ink-950);
   }
 
-  /*
-   * Branded scrollbar. Chromium/Safari use ::-webkit-scrollbar (arrow buttons removed); the standard
-   * properties are applied only where those pseudo-elements are unsupported (Firefox), because in
-   * Chromium they would override the custom styling and bring the arrow buttons back.
-   */
   ::-webkit-scrollbar {
     width: 12px;
     height: 12px;
@@ -269,10 +256,13 @@
   [id] {
     scroll-margin-top: 6rem;
   }
+
+  .lucide {
+    flex-shrink: 0;
+  }
 }
 
 @layer components {
-  /* Airflow lines drifting through dark sections. */
   .airflow-path {
     stroke-dasharray: 2 18;
     animation: airflow var(--airflow-duration, 9s) linear infinite;
@@ -298,7 +288,6 @@
     }
   }
 
-  /* Hero slideshow progress: the CSS animation drives auto-advance (see HeroShowcase). */
   .hero-progress {
     transform: scaleX(0);
     transform-origin: left;
@@ -324,11 +313,6 @@
     }
   }
 
-  /*
-   * Scroll reveal, driven by <RevealObserver/>: `.reveal` elements stay hidden until they enter the
-   * viewport. `reveal-ready` is only set once JavaScript runs, so content is never lost without it.
-   * Animations use `backwards` fill so they never override hover transforms afterwards.
-   */
   .reveal-ready .reveal:not(.is-revealed) {
     opacity: 0;
   }
@@ -359,10 +343,6 @@
     }
   }
 
-  /*
-   * Mobile menu: a data-state machine (closed -> open -> closing) drives plain transitions, so entry
-   * and exit animate identically in every browser. Only opacity/translate animate (GPU-friendly).
-   */
   .mobile-menu {
     opacity: 0;
     translate: 0 -0.75rem;
@@ -390,7 +370,6 @@
     transition-delay: calc(var(--i, 0) * 45ms + 60ms);
   }
 
-  /* Process steps: numbers fill with the brand gradient and accent rules draw in once revealed. */
   .process-number {
     color: transparent;
     -webkit-text-stroke: 1px var(--color-steel-300);
@@ -423,10 +402,16 @@
     }
   }
 
-  /* Hero entrance: CSS-only so it never waits for JavaScript (protects LCP). */
   .hero-in {
-    animation: reveal-up 1.2s var(--ease-out-expo) backwards;
+    animation: hero-up 1.2s var(--ease-out-expo) backwards;
     animation-delay: var(--hero-delay, 0ms);
+  }
+  @keyframes hero-up {
+    from {
+      opacity: 0.01;
+      translate: 0 1.75rem;
+      filter: blur(6px);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -451,7 +436,6 @@
   }
 }
 
-/* Animated light travelling around the AURA 5.0 frame border. */
 @property --frame-angle {
   syntax: "<angle>";
   inherits: false;
@@ -475,7 +459,6 @@
     }
   }
 
-  /* Data flowing along a connector toward the control core. */
   .connector {
     background:
       linear-gradient(90deg, transparent, var(--color-brand-300), transparent) no-repeat,
@@ -510,7 +493,6 @@
 }
 
 @layer components {
-  /* Word-by-word statement reveal: the container stays still, each word rises in sequence. */
   .reveal-words.is-revealed {
     animation: none;
   }
@@ -536,14 +518,12 @@
 }
 
 @layer components {
-  /* Re-runnable word animation (testimonial quotes re-key on every change). */
   .words-live .word {
     display: inline-block;
     animation: word-in 0.8s var(--ease-out-expo) backwards;
     animation-delay: calc(var(--i, 0) * 28ms + 60ms);
   }
 
-  /* "Established 2000": outlined numerals that fill with the brand gradient once revealed. */
   .est-number {
     color: transparent;
     -webkit-text-stroke: 1px rgb(255 255 255 / 0.3);
@@ -561,7 +541,6 @@
     transition-delay: 350ms;
   }
 
-  /* Network map: routes draw in, data flows outward, nodes pop and pulse. */
   .map-arc {
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
@@ -629,7 +608,6 @@
 }
 
 @layer components {
-  /* Slow radar ring expanding from the head office on the network map. */
   .map-radar {
     transform-box: fill-box;
     transform-origin: center;
@@ -654,11 +632,6 @@
 }
 
 @layer components {
-  /*
-   * System film (products page): a pinned stage that plays the three systems as the visitor scrolls.
-   * Beats swap at scroll thresholds with timed transitions (so the frame is crisp whenever scrolling
-   * stops); --beat-p, --film-p, --fill and --loop are scrubbed continuously by the scroll engine.
-   */
   .film-beat {
     opacity: 0;
     pointer-events: none;
@@ -670,7 +643,6 @@
     transition: opacity 0.5s var(--ease-out-expo) 0.08s;
   }
 
-  /* Pieces of a scene arrive in sequence (--i) and leave in the direction of travel. */
   .film-in,
   .film-fade,
   .film-render {
@@ -715,7 +687,6 @@
       filter 1.1s var(--ease-out-expo);
     transition-delay: calc(0.15s + var(--i, 0) * 0.11s);
   }
-  /* Renders focus in from a blur on wide screens (kept off phones to save their GPUs). */
   @media (min-width: 64rem) {
     .film-render {
       filter: blur(12px);
@@ -725,7 +696,6 @@
     }
   }
 
-  /* Scrubbed motion: a slow push-in on the lead, supporting products drifting outward. */
   .film-drift {
     scale: calc(1 + var(--beat-p, 0) * 0.07);
   }
@@ -735,11 +705,9 @@
   .film-air {
     translate: calc(var(--film-p, 0) * -12%) 0;
   }
-  /* Scrubbed layers are composited, so scrolling moves pixels instead of repainting the stage. */
   .film-air {
     will-change: translate;
   }
-  /* In the film the air travels with the scroll; flowing dashes would re-rasterise it every frame. */
   .film-air .airflow-path {
     animation: none;
   }
@@ -755,7 +723,6 @@
   .film-ring {
     animation: sweep 60s linear infinite;
   }
-  /* Loops in scenes that aren't playing stand still. */
   .film-beat:not([data-state="active"]) :is(.film-float, .film-ring),
   .film-beat:not([data-state="active"]) .film-cue::after {
     animation-play-state: paused;
@@ -771,7 +738,6 @@
     stroke: rgb(122 200 236 / 0.85);
   }
 
-  /* The light moves with the story: each system gets its own key light. */
   .film-glow {
     translate: -50% -50%;
     transition:
@@ -797,7 +763,6 @@
     translate: -50% -14%;
   }
 
-  /* Scrubber: fill and loop are scrubbed; it stays out of the way until the opening plays. */
   .film-fill {
     transform-origin: left center;
     scale: var(--fill, 0) 1;
@@ -822,11 +787,10 @@
     visibility: hidden;
     transition-delay: 0s, 0s, 0.6s;
   }
-  .film[data-kind="opening"] .film-scrubber {
+  .film[data-kind="opening"] .film-scrubber:not(:has(:focus-visible)) {
     opacity: 0.55;
   }
 
-  /* "Scroll" cue: a dot rolling down a mouse outline. */
   .film-cue::after {
     content: "";
     position: absolute;
@@ -853,7 +817,6 @@
     }
   }
 
-  /* The phone action bar steps aside while the film is pinned. */
   html[data-film] .quick-bar {
     translate: 0 150% !important;
     opacity: 0 !important;
@@ -893,11 +856,6 @@
 }
 
 @layer components {
-  /*
-   * Industry film: a section drawing of the mill (see MillFilm). `data-zone` on `.mill` names the
-   * beat's job: its equipment lights up (--on), its air moves (--run) and its labels show (--tag).
-   * The opening lights every job at once. Strokes keep their width at any zoom.
-   */
   .mill [data-z] {
     --on: 0;
     --tag: 0;
@@ -955,7 +913,6 @@
     stroke: var(--color-steel-400);
     stroke-width: 1px;
   }
-  /* Material lying in the mill, such as a gin yard's heap of seed cotton. */
   .mill-cotton {
     fill: white;
     stroke: var(--color-steel-300);
@@ -969,7 +926,8 @@
       fill 0.8s var(--ease-out-expo),
       stroke 0.8s var(--ease-out-expo);
   }
-  .mill-part {
+  .mill-part,
+  .plan-room {
     fill: color-mix(in oklab, var(--color-brand-50) calc(var(--on) * 100%), white);
     stroke: color-mix(
       in oklab,
@@ -978,7 +936,8 @@
     );
     stroke-width: 1.25px;
   }
-  .mill-part-line {
+  .mill-part-line,
+  .plan-kit {
     stroke: color-mix(
       in oklab,
       var(--color-brand-500) calc(var(--on) * 100%),
@@ -986,7 +945,8 @@
     );
     stroke-width: 1px;
   }
-  .mill-dot {
+  .mill-dot,
+  .plan-dot {
     fill: color-mix(
       in oklab,
       var(--color-brand-500) calc(var(--on) * 100%),
@@ -995,8 +955,8 @@
     stroke: none;
   }
 
-  /* Air on the move: beads stream along each path while its job plays. */
-  .mill-flow {
+  .mill-flow,
+  .plan-flow {
     stroke: var(--color-brand-500);
     stroke-width: 2.5px;
     stroke-dasharray: 0.01 9;
@@ -1034,7 +994,6 @@
     }
   }
 
-  /* Labels: a leader and pin in the drawing, the label itself in HTML so it stays crisp at any zoom. */
   .mill-leader {
     stroke: var(--color-brand-600);
     stroke-width: 1px;
@@ -1081,12 +1040,10 @@
     text-transform: uppercase;
     white-space: nowrap;
   }
-  /* On `transform`, not in the `translate` above: the CSS build reduces calc(var() - 100%) there to -100%. */
   .mill-tag[data-align="end"] > span {
     transform: translateX(-100%);
   }
 
-  /* Departments along the floor: a constant type size at any zoom, hidden when they would collide. */
   .mill-dims {
     stroke: var(--color-steel-300);
     stroke-width: 1px;
@@ -1101,7 +1058,6 @@
     opacity: clamp(0, (var(--cam-z, 1) - 0.8) * 8, 1);
   }
 
-  /* Progress bar: each job's segment fills in turn. */
   .mill-seg {
     transform-origin: left center;
     scale: clamp(0, var(--fill, 0) * var(--count, 1) - var(--n, 0), 1) 1;
@@ -1111,10 +1067,6 @@
     background: var(--color-brand-500);
   }
 
-  /*
-   * Lead-equipment deck: the sheet on top flicks off the deck (the other way when going back) and
-   * the next one's drawing settles in: the machine, then its centre lines, then the notes.
-   */
   .sheet[data-state="idle"] {
     visibility: hidden;
   }
@@ -1152,7 +1104,6 @@
       translate: 0 1rem;
     }
   }
-  /* Centre lines, long dash and dot, as drawn through a part. */
   .sheet-centre {
     background: repeating-linear-gradient(
       90deg,
@@ -1218,11 +1169,6 @@
 }
 
 @layer components {
-  /*
-   * Industry hero: a ribbon of air. It unfurls as the page opens, then flows on slowly. Only its
-   * layer moves (a transform), so nothing is repainted while it flows.
-   */
-  /* A size container: the strip's width and travel are measured in its height (cqh). */
   .ribbon {
     container-type: size;
     mask-image: linear-gradient(90deg, transparent, black 18%, black 82%, transparent);
@@ -1241,7 +1187,6 @@
       scale: 1 0.2;
     }
   }
-  /* From the start position set on the element, one period back, to where it is drawn. */
   @keyframes ribbon-flow {
     to {
       transform: none;
@@ -1249,7 +1194,7 @@
   }
   @keyframes hero-cue {
     50% {
-      translate: 0 3px;
+      transform: translateY(3px);
     }
   }
 
@@ -1263,11 +1208,6 @@
 }
 
 @layer components {
-  /*
-   * Fibre to yarn: the material drawn through the departments. Once it is well on screen it draws
-   * on from the first department to the last, and each department's label arrives as it passes.
-   * Hairlines keep their width at any size; the moving air is drawn in drawing units.
-   */
   .thread-art {
     fill: none;
     stroke-linecap: round;
@@ -1278,7 +1218,6 @@
   .reveal-ready .thread:not([data-seen]) .thread-art {
     clip-path: inset(-20% 100% -20% -20%);
   }
-  /* On phones the drawing is turned to run down the page: its length becomes the page's height. */
   .thread-turn {
     transform: matrix(0, 1, 1, 0, 0, 0);
     transform-origin: 0 0;
@@ -1329,7 +1268,6 @@
     stroke-width: 0.8;
     vector-effect: non-scaling-stroke;
   }
-  /* Machines the warp runs through (yarn to fabric): its beam, the size box, cylinders, the cloth roll. */
   .thread-machine {
     fill: #fff;
     stroke: rgb(8 17 28 / 0.45);
@@ -1355,7 +1293,6 @@
   .thread-liquid {
     vector-effect: non-scaling-stroke;
   }
-  /* Size on the warp: a band in drawing units, so it scales with the threads' spacing. */
   .thread-size {
     stroke: rgb(8 17 28 / 0.08);
     stroke-width: 3.6;
@@ -1368,7 +1305,6 @@
   .thread-light {
     fill: rgb(24 152 208 / 0.06);
   }
-  /* Seed cotton to lint (ginning): white locks with their seeds, and the perforated screens of cleaners and condensers. */
   .thread-lock {
     fill: #fff;
     stroke: rgb(8 17 28 / 0.42);
@@ -1384,10 +1320,6 @@
     stroke-dasharray: 1.5 2.5;
     vector-effect: non-scaling-stroke;
   }
-  /*
-   * Outside air to mill air (humidification): the air as streamlines, dusty, then broken up by the
-   * sprays, then washed; and the washer's water.
-   */
   .thread-stream,
   .thread-mist,
   .thread-washed,
@@ -1453,16 +1385,6 @@
 }
 
 @layer components {
-  /*
-   * Industries film: the industries' process drawings lie end to end, in the order the cotton
-   * travels, with their departments under them. The film moves the chain under a fixed frame (see
-   * IndustriesFilm), a size container every drawing is sized from. In landscape a drawing takes
-   * most of the frame's width, or what its height allows, so its neighbours show at the edges. In
-   * portrait it is drawn `--zoom` times the frame's width and the film pans along it: the frame is
-   * as tall as that drawing and its departments, or shrinks to fit a shorter screen (the drawing
-   * then fits what is left). Until the film places the chain, the first drawing sits where the
-   * film frames it.
-   */
   .chain-frame {
     --len: min(80cqw, calc((100cqh - 5.5rem) * 1600 / 340));
     container-type: size;
@@ -1512,7 +1434,6 @@
   .chain-link:not([data-lit]) .thread-air-flow {
     animation-play-state: paused;
   }
-  /* The departments arrive in turn as their drawing's beat starts, their rule with them. */
   .chain-stages {
     display: grid;
     grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
@@ -1564,7 +1485,6 @@
       font-size: 0.95rem;
     }
   }
-  /* A short landscape screen, such as a phone on its side, has no room for the departments: the drawing takes the frame. */
   @media (orientation: landscape) and (max-height: 30rem) {
     .chain-frame {
       --len: min(80cqw, calc(100cqh * 1600 / 340));
@@ -1582,12 +1502,6 @@
 }
 
 @layer components {
-  /*
-   * Status screens (not found, error, next phase): a duct run in light lines on the dark screen
-   * (see StatusDrawing). It draws on from the fan as the page opens; then the impeller turns, the
-   * air moves along the duct, and the point that explains the page pulses. Hairlines keep their
-   * width at any size; the air is drawn in drawing units.
-   */
   .status-drawing {
     fill: none;
     stroke-linecap: round;
@@ -1615,7 +1529,6 @@
   .status-body {
     fill: var(--color-ink-950);
   }
-  /* The shut damper's blade: the one heavy line, where the air stops. */
   .status-blade {
     stroke: rgb(255 255 255 / 0.92);
     stroke-width: 2.6;
@@ -1646,7 +1559,6 @@
       stroke-dashoffset: -180;
     }
   }
-  /* Air spilling from the open end: each streak runs out along its line and fades. */
   .status-spill {
     stroke: var(--color-brand-300);
     stroke-width: 1.6;
@@ -1728,7 +1640,6 @@
     .status-impeller {
       animation: none;
     }
-    /* The spilling air holds still, half spent. */
     .status-spill {
       animation: none;
       stroke-dashoffset: -0.3;
@@ -1738,13 +1649,12 @@
 }
 
 @layer components {
-  /* Product page hero: the render focuses in on its stage, inside a slowly turning ring. */
   .product-stage-in {
     animation: stage-in 1.5s var(--ease-out-expo) 280ms backwards;
   }
   @keyframes stage-in {
     from {
-      opacity: 0;
+      opacity: 0.01;
       scale: 0.9;
       filter: blur(10px);
     }
@@ -1753,10 +1663,6 @@
     animation: sweep 90s linear infinite;
   }
 
-  /*
-   * Product page system route: once revealed, stations appear in turn (--d), the line fills up to
-   * this product's station, and the loop's return path sweeps back from the last station.
-   */
   .route.is-revealed {
     animation: none;
   }
@@ -1841,7 +1747,6 @@
 }
 
 @layer components {
-  /* Underline that draws in from the left on hover/focus (footer and inline links). */
   .link-draw {
     background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
     transition:
@@ -1855,11 +1760,6 @@
 }
 
 @layer components {
-  /*
-   * Contact offices: the route between them. Each end is a ring that sends out a slow pulse; air
-   * moves along the line from the head office (see Offices). Named apart from the product page's
-   * system route (`.route-*`).
-   */
   .office-node {
     position: relative;
     flex-shrink: 0;
@@ -1922,10 +1822,6 @@
 }
 
 @layer components {
-  /*
-   * Contact direct lines (Switchboard): on a wide screen the line in hand fills with ink from the
-   * left, running into the scan panel; its QR code prints in under a scan line, top to bottom.
-   */
   .switch-row::before {
     content: "";
     position: absolute;
@@ -1982,10 +1878,6 @@
     }
   }
 
-  /*
-   * The quote form's plant select. A native select (its list is the device's own on a phone);
-   * where a browser lets a select be styled (`base-select`), its list opens as part of the form.
-   */
   .plant-select {
     appearance: none;
     color-scheme: dark;
@@ -2036,11 +1928,6 @@
 }
 
 @layer components {
-  /*
-   * About page: the air samples. Each layer of particles slides one field's length and starts over
-   * (the field is drawn twice, so the loop has no seam); heat rises instead of crossing. A sample
-   * out of sight holds still.
-   */
   .air-sample-layer {
     animation: sample-drift var(--sample-seconds, 24s) linear infinite;
     will-change: transform;
@@ -2062,7 +1949,6 @@
     }
   }
 
-  /* The time a sector stays open while the showcase runs itself; its end opens the next. */
   .sector-timer {
     animation: sector-timer 6.5s linear forwards;
     animation-play-state: paused;
@@ -2086,12 +1972,6 @@
 }
 
 @layer components {
-  /*
-   * Projects page: one plan of a mill (see MillPlan). `data-scope` lists a project's work; each part
-   * of the plan it covered is picked out (--on) and its air moves (--run), the rest stays dashed.
-   * Energy-saving fans light up wherever they turn (--fan). Labels are sized to the plan, as text
-   * on a drawing is, so they keep their place at any width.
-   */
   .plan {
     --fan: 0;
     container-type: inline-size;
@@ -2131,7 +2011,6 @@
       stroke 0.7s var(--ease-out-expo);
   }
 
-  /* The hall: white, or washed with conditioned air where the project humidified it. */
   .plan-hall {
     fill: white;
     stroke: var(--color-steel-400);
@@ -2161,39 +2040,19 @@
   }
 
   .plan-room {
-    fill: color-mix(in oklab, var(--color-brand-50) calc(var(--on) * 100%), white);
+    stroke-dasharray: calc((1 - var(--on)) * 5px) calc((1 - var(--on)) * 4px);
+  }
+  .plan-unit,
+  .plan-signal {
     stroke: color-mix(
       in oklab,
       var(--color-brand-600) calc(var(--on) * 100%),
       var(--color-steel-300)
     );
-    stroke-width: 1.25px;
-    stroke-dasharray: calc((1 - var(--on)) * 5px) calc((1 - var(--on)) * 4px);
+    stroke-width: 1px;
   }
   .plan-unit {
     fill: white;
-    stroke: color-mix(
-      in oklab,
-      var(--color-brand-600) calc(var(--on) * 100%),
-      var(--color-steel-300)
-    );
-    stroke-width: 1px;
-  }
-  .plan-kit {
-    stroke: color-mix(
-      in oklab,
-      var(--color-brand-500) calc(var(--on) * 100%),
-      var(--color-steel-300)
-    );
-    stroke-width: 1px;
-  }
-  .plan-dot {
-    fill: color-mix(
-      in oklab,
-      var(--color-brand-500) calc(var(--on) * 100%),
-      var(--color-steel-300)
-    );
-    stroke: none;
   }
   .plan-duct {
     stroke: color-mix(
@@ -2205,7 +2064,6 @@
     stroke-dasharray: calc((1 - var(--on)) * 4px) calc((1 - var(--on)) * 5px);
   }
 
-  /* A fan: an energy-saving one a solid disc, its impeller turning while its air moves. */
   .plan-fan {
     --lit: max(var(--on), var(--fan));
   }
@@ -2218,7 +2076,7 @@
     );
     stroke-width: 1px;
   }
-  .plan-fan path {
+  .plan-blades {
     stroke: color-mix(
       in oklab,
       white calc(var(--fan) * 100%),
@@ -2235,23 +2093,7 @@
     }
   }
 
-  /* Air on the move, and the PLC's signal along its wiring. */
-  .plan-flow {
-    stroke: var(--color-brand-500);
-    stroke-width: 2.5px;
-    stroke-dasharray: 0.01 9;
-    opacity: var(--on);
-    animation: mill-flow 0.55s linear infinite;
-    animation-play-state: var(--run);
-    transition: opacity 0.6s var(--ease-out-expo);
-  }
   .plan-signal {
-    stroke: color-mix(
-      in oklab,
-      var(--color-brand-600) calc(var(--on) * 100%),
-      var(--color-steel-300)
-    );
-    stroke-width: 1px;
     stroke-dasharray: 3 4;
     animation: plan-signal 1.1s linear infinite;
     animation-play-state: var(--run);
@@ -2262,7 +2104,6 @@
     }
   }
 
-  /* Labels on a room's edge, shown with the work they name. */
   .plan-tag {
     position: absolute;
     translate: 0 -50%;
@@ -2291,24 +2132,16 @@
     box-shadow: none;
     color: var(--color-ink-900);
   }
-  /* Too small to read on a small plan: the plan speaks for itself there. */
   @container (width < 26rem) {
     .plan-tag {
       display: none;
     }
   }
 
-  /* A plan out of sight holds still (see LivePlan). */
-  [data-paused] :is(.plan-flow, .plan-signal, .plan-fan path) {
+  [data-paused] :is(.plan-flow, .plan-signal, .plan-blades) {
     animation-play-state: paused;
   }
 
-  /*
-   * The drawing beside the reference list: as wide as its column allows, but never taller than the
-   * screen under the header (4rem when scrolled), and held in the middle of it, with equal room
-   * above and below. --stage-x and --stage-y are the sheet's frame around the plan (sheet padding,
-   * plan padding, footer, title block), in step with Stage in register-browser.tsx.
-   */
   .register-stage {
     --stage-x: 4rem;
     --stage-y: 15.875rem;
@@ -2336,10 +2169,44 @@
   @media (prefers-reduced-motion: reduce) {
     .plan-flow,
     .plan-signal,
-    .plan-fan path,
+    .plan-blades,
     .plan-loom,
     .plan-swap {
       animation: none;
     }
   }
+}
+
+:where([data-offscreen])
+  :where(
+    .air-sample-layer,
+    .airflow-path,
+    .aura-frame,
+    .connector,
+    .film-float,
+    .film-ring,
+    .hero-cue,
+    .map-flow,
+    .map-pulse,
+    .map-radar,
+    .mill-flow,
+    .mill-pulse,
+    .motion-safe-only,
+    .office-flow,
+    .office-flow-down,
+    .plan-blades,
+    .plan-flow,
+    .plan-signal,
+    .product-ring,
+    .ribbon-flow,
+    .route-pulse,
+    .route-ring,
+    .status-flow,
+    .status-impeller,
+    .status-ping,
+    .status-spill,
+    .thread-air-flow
+  ),
+:where([data-offscreen]) :where(.film-cue, .office-node)::after {
+  animation-play-state: paused;
 }

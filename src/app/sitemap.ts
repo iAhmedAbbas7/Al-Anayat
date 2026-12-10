@@ -2,64 +2,38 @@ import type { MetadataRoute } from "next";
 
 import { catalogue } from "@/content/catalogue";
 import { industryPages } from "@/content/industry-pages";
-import { routes } from "@/content/navigation";
-import { site } from "@/content/site";
+import { routes } from "@/content/routes";
+import { absoluteUrl } from "@/lib/metadata";
 
-/** Date the site content was last revised. A fixed value keeps the sitemap fully static. */
-const CONTENT_REVISED = "2026-12-08";
+type SitemapEntry = MetadataRoute.Sitemap[number];
 
-/** Only finished pages are listed (placeholders are not); add each page here as it is built. */
+const CONTENT_REVISED = "2026-12-09";
+
+const entry = (
+  path: string,
+  priority: number,
+  options: Partial<SitemapEntry> = {},
+): SitemapEntry => ({
+  url: absoluteUrl(path),
+  lastModified: CONTENT_REVISED,
+  changeFrequency: "monthly",
+  priority,
+  ...options,
+});
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: site.url,
-      lastModified: CONTENT_REVISED,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${site.url}${routes.products}`,
-      lastModified: CONTENT_REVISED,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
+    entry(routes.home, 1),
+    entry(routes.products, 0.9),
     ...catalogue.flatMap((chapter) =>
-      chapter.entries.map(({ product }) => ({
-        url: `${site.url}${routes.product(product.slug)}`,
-        lastModified: CONTENT_REVISED,
-        changeFrequency: "monthly" as const,
-        priority: 0.8,
-      })),
+      chapter.entries.map(({ product }) =>
+        entry(routes.product(product.slug), 0.8, { images: [absoluteUrl(product.image.src)] }),
+      ),
     ),
-    {
-      url: `${site.url}${routes.industries}`,
-      lastModified: CONTENT_REVISED,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    ...industryPages.map((page) => ({
-      url: `${site.url}${routes.industry(page.slug)}`,
-      lastModified: CONTENT_REVISED,
-      changeFrequency: "monthly" as const,
-      priority: 0.85,
-    })),
-    {
-      url: `${site.url}${routes.projects}`,
-      lastModified: CONTENT_REVISED,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${site.url}${routes.about}`,
-      lastModified: CONTENT_REVISED,
-      changeFrequency: "yearly",
-      priority: 0.7,
-    },
-    {
-      url: `${site.url}${routes.contact}`,
-      lastModified: CONTENT_REVISED,
-      changeFrequency: "yearly",
-      priority: 0.7,
-    },
+    entry(routes.industries, 0.9),
+    ...industryPages.map((page) => entry(routes.industry(page.slug), 0.85)),
+    entry(routes.projects, 0.8),
+    entry(routes.about, 0.7, { changeFrequency: "yearly" }),
+    entry(routes.contact, 0.7, { changeFrequency: "yearly" }),
   ];
 }

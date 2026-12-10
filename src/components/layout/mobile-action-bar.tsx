@@ -2,24 +2,17 @@
 
 import { FileText, MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
-import { routes } from "@/content/navigation";
+import { routes } from "@/content/routes";
 import { site } from "@/content/site";
+import { useScrolledPast } from "@/hooks/use-scrolled-past";
 import { cn } from "@/lib/cn";
 
-/** Thumb-reach contact bar for phones, shown once the visitor scrolls past the hero. */
 export function MobileActionBar() {
-  const [visible, setVisible] = useState(false);
+  const visible = useScrolledPast(() => window.innerHeight * 0.8);
 
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const item = "flex flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[0.7rem] font-medium";
+  const item =
+    "flex flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[0.7rem] font-medium";
 
   return (
     <nav
@@ -29,12 +22,22 @@ export function MobileActionBar() {
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[150%] opacity-0",
       )}
     >
-      <a href={site.phones[0].href} className={cn(item, "hover:bg-white/10")} tabIndex={visible ? 0 : -1}>
+      <a
+        href={site.phones[0].href}
+        className={cn(item, "hover:bg-white/10")}
+        tabIndex={visible ? 0 : -1}
+      >
         <Phone aria-hidden className="size-4.5 text-brand-300" />
         Call
       </a>
-      <a href={site.whatsapp.href} target="_blank" rel="noopener noreferrer" className={cn(item, "hover:bg-white/10")} tabIndex={visible ? 0 : -1}>
-        <MessageCircle aria-hidden className="size-4.5 text-[#4ade80]" />
+      <a
+        href={site.whatsapp.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(item, "hover:bg-white/10")}
+        tabIndex={visible ? 0 : -1}
+      >
+        <MessageCircle aria-hidden className="size-4.5 text-whatsapp-400" />
         WhatsApp
       </a>
       <Link href={routes.quote} className={cn(item, "bg-brand-600")} tabIndex={visible ? 0 : -1}>

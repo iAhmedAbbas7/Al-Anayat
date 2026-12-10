@@ -1,13 +1,28 @@
+import type { StaticImageData } from "next/image";
+
 import type { CatalogueEntry } from "@/content/catalogue";
-import { getIndustry } from "@/content/industries";
-import { routes } from "@/content/navigation";
+import { productIndustryNames, productLeadSpec } from "@/content/products";
+import { routes } from "@/content/routes";
+import type { Product, Spec } from "@/content/types";
 
-import type { ProductCardData } from "./product-card";
+export interface ProductLinkData {
+  slug: string;
+  name: string;
+  summary: string;
+  href: string;
+  image: StaticImageData;
+  imageAlt: string;
+  maxDisplayWidth: number;
+}
 
-/** Shapes a catalogue entry into card data. Server-side, so the content layer stays out of client bundles. */
-export function toCardData({ product, code }: CatalogueEntry): ProductCardData {
-  // Lead datasheet row: the first published spec, or the key feature when none is published.
-  const lead = product.specs[0] ?? { label: "Feature", value: product.highlights[0] };
+export interface ProductCardData extends ProductLinkData {
+  boxed: boolean;
+  code: string;
+  lead: Spec;
+  usedIn: string;
+}
+
+export function toProductLink(product: Product): ProductLinkData {
   return {
     slug: product.slug,
     name: product.name,
@@ -15,10 +30,16 @@ export function toCardData({ product, code }: CatalogueEntry): ProductCardData {
     href: routes.product(product.slug),
     image: product.image,
     imageAlt: product.imageAlt,
-    boxed: product.imageTreatment === "boxed",
     maxDisplayWidth: product.maxDisplayWidth,
+  };
+}
+
+export function toCardData({ product, code }: CatalogueEntry): ProductCardData {
+  return {
+    ...toProductLink(product),
+    boxed: product.imageTreatment === "boxed",
     code,
-    lead: { label: lead.label, value: lead.value },
-    usedIn: product.industries.map((slug) => getIndustry(slug).shortName).join(" · "),
+    lead: productLeadSpec(product),
+    usedIn: productIndustryNames(product),
   };
 }

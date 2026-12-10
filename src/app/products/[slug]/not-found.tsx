@@ -2,7 +2,7 @@ import { ArrowLeft, MessageCircle } from "lucide-react";
 
 import { StatusScreen } from "@/components/status/status-screen";
 import { ButtonLink } from "@/components/ui/primitives";
-import { routes } from "@/content/navigation";
+import { routes } from "@/content/routes";
 import { productFamilies, products } from "@/content/products";
 import { site } from "@/content/site";
 
@@ -10,7 +10,6 @@ const WHATSAPP = `${site.whatsapp.href}?text=${encodeURIComponent(
   "Hello Al-Anayat, I'm looking for a product I couldn't find on your website.",
 )}`;
 
-/** A product address that isn't in the catalogue: the way back is the catalogue, family by family. */
 export default function ProductNotFound() {
   return (
     <StatusScreen
@@ -26,7 +25,7 @@ export default function ProductNotFound() {
             Browse all {products.length} products
           </ButtonLink>
           <ButtonLink href={WHATSAPP} variant="outlineDark" size="lg">
-            <MessageCircle aria-hidden className="size-4 text-[#4ade80]" />
+            <MessageCircle aria-hidden className="size-4 text-whatsapp-400" />
             Ask on WhatsApp
           </ButtonLink>
         </>

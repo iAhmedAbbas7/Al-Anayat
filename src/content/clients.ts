@@ -30,11 +30,6 @@ import zamanTextile from "@/assets/images/clients/zaman-textile.webp";
 
 import type { Client } from "./types";
 
-/**
- * Client logos published on the client's "Typical Case" page. Logos are shown as supplied; several are
- * JPEGs with white backgrounds, so they must always sit on light tiles.
- * Names marked CONFIRM were inferred from the logo artwork and should be verified with the client.
- */
 export const clients = [
   { slug: "gul-ahmed", name: "Gul Ahmed", logo: gulAhmed },
   { slug: "alkaram", name: "Alkaram Textile", logo: alkaram },
@@ -62,11 +57,8 @@ export const clients = [
   { slug: "zahra-textile", name: "Zahra Textile", logo: zahraTextile },
   { slug: "new-zeenat", name: "New Zeenat Textile Mills", logo: newZeenat },
   { slug: "acme", name: "Acme", logo: acme },
-  /** CONFIRM name. */
   { slug: "artistic-milliners", name: "Artistic Milliners", logo: artisticMilliners },
-  /** CONFIRM name. */
   { slug: "premium", name: "Premium Textile", logo: premium },
-  /** CONFIRM name. */
   { slug: "hajra", name: "Hajra Textile", logo: hajra },
 ] as const satisfies readonly Client[];
 

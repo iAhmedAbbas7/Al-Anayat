@@ -31,6 +31,7 @@ import {
 } from "@/content/enquiry";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { twoDigits } from "@/lib/format";
 
 import {
   blankEnquiry,
@@ -48,19 +49,10 @@ import {
 } from "./enquiry-model";
 import { EquipmentCombobox } from "./equipment-combobox";
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
-/** Enter in an optional field mustn't send the enquiry before it's finished. */
 const holdEnter = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === "Enter") event.preventDefault();
 };
 
-/**
- * The quote request: one card, four numbered parts (what's needed, the plant, the equipment, where
- * to reply), each a question beside its answer, then the send bar. There is no server behind it:
- * on send, the enquiry opens ready to go in WhatsApp or the visitor's email app, addressed to
- * Al-Anayat, and nothing leaves until they press send there.
- */
 export function QuoteForm({
   groups,
   prefill,
@@ -70,7 +62,6 @@ export function QuoteForm({
 }) {
   const id = useId();
   const [enquiry, setEnquiry] = useState<Enquiry>(() => ({ ...blankEnquiry, ...prefill }));
-  /** Errors show once a send has been tried, then update as the visitor types. */
   const [checked, setChecked] = useState(false);
   const [handOff, setHandOff] = useState<HandOff | null>(null);
 
@@ -87,7 +78,6 @@ export function QuoteForm({
 
   const update = (patch: Partial<Enquiry>) => setEnquiry((current) => ({ ...current, ...patch }));
 
-  /** Keeps the card's top in view when it changes height (the form and its confirmation). */
   const reveal = () => {
     if ((card.current?.getBoundingClientRect().top ?? 0) < 72) {
       card.current?.scrollIntoView({ block: "start" });
@@ -113,7 +103,6 @@ export function QuoteForm({
     reveal();
   };
 
-  /** Back to the form, every answer kept; the chosen need takes focus. */
   const edit = () => {
     flushSync(() => setHandOff(null));
     document.getElementById(`${id}-need-${enquiry.need}`)?.focus({ preventScroll: true });
@@ -123,9 +112,8 @@ export function QuoteForm({
   return (
     <div
       ref={card}
-      className="relative scroll-mt-28 rounded-[2rem] border border-white/10 bg-[linear-gradient(180deg,rgb(13_26_41/0.8),rgb(8_17_28/0.92))] shadow-[0_40px_120px_-60px_rgb(0_0_0/0.9)]"
+      className="relative scroll-mt-28 rounded-4xl border border-white/10 bg-[linear-gradient(180deg,rgb(13_26_41/0.8),rgb(8_17_28/0.92))] shadow-[0_40px_120px_-60px_rgb(0_0_0/0.9)]"
     >
-      {/* A line of light along the top edge. */}
       <span
         aria-hidden
         className="pointer-events-none absolute inset-x-10 -top-px h-px bg-[linear-gradient(90deg,transparent,rgb(63_176_226/0.75),transparent)]"
@@ -167,12 +155,10 @@ export function QuoteForm({
                     }
                     className={cn(
                       fieldClass,
-                      // Flex centres the chosen type, as the browser's own select does.
                       "plant-select flex h-12 cursor-pointer items-center pr-11",
                       !enquiry.plant && "text-steel-500",
                     )}
                   >
-                    {/* The prompt, not a choice: it stays out of the list. */}
                     <option value="" disabled hidden>
                       Select a type
                     </option>
@@ -312,7 +298,7 @@ export function QuoteForm({
 
           <div className="flex flex-col-reverse gap-5 border-t border-white/8 px-6 py-6 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-12 lg:py-7">
             <p className="flex items-start gap-2.5 text-sm leading-relaxed text-pretty text-steel-400 lg:max-w-sm">
-              <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-300" />
+              <ShieldCheck aria-hidden className="mt-0.5 size-4 text-brand-300" />
               Nothing is sent until you press send in WhatsApp or your email app.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -332,11 +318,6 @@ export function QuoteForm({
   );
 }
 
-/**
- * The form with the answers the address carries: from a product page (`product`), an industry
- * page or a sector (`industry`: a plant, or a whole system) or the energy audit offer (`topic`).
- * Reading the address makes this part render in the browser; the page prerenders the blank form.
- */
 export function PrefilledQuoteForm({ groups }: { groups: readonly EquipmentGroup[] }) {
   const params = useSearchParams();
   const topic = params.get("topic");
@@ -359,15 +340,12 @@ export function PrefilledQuoteForm({ groups }: { groups: readonly EquipmentGroup
     ...(equipment.length ? { equipment } : {}),
   };
 
-  // A new address means new answers: start afresh.
   return <QuoteForm key={params.toString()} groups={groups} prefill={prefill} />;
 }
 
-/** Marks a field invalid and points it at its message. */
 const invalid = (id: string, error: string | undefined) =>
   error ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {};
 
-/** One part of the form: its number, question and note beside (on a phone, above) the answer. */
 function Row({
   index,
   titleId,
@@ -387,12 +365,12 @@ function Row({
     <div className="grid grid-cols-1 gap-x-10 gap-y-6 border-t border-white/7 px-6 py-9 first:border-t-0 sm:px-10 sm:py-10 lg:grid-cols-12 lg:px-12 lg:py-11">
       <div className="lg:col-span-4">
         <p aria-hidden className="font-mono text-[0.68rem] tracking-[0.16em] text-brand-300">
-          {pad(index)}
-          <span className="text-steel-600"> / 04</span>
+          {twoDigits(index)}
+          <span className="text-steel-500"> / 04</span>
         </p>
         <h3
           id={titleId}
-          className="mt-3 font-display text-[clamp(1.3rem,1.15rem+0.5vw,1.6rem)] leading-tight font-semibold tracking-[-0.02em] text-balance text-white [font-stretch:106%]"
+          className="mt-3 font-display text-[clamp(1.3rem,1.15rem+0.5vw,1.6rem)] leading-tight font-semibold tracking-[-0.02em] text-balance text-white font-stretch-106%"
         >
           {title}
         </h3>
@@ -410,10 +388,6 @@ function Row({
   );
 }
 
-/**
- * What's needed, as a switch: from a small tablet up, three segments with a pill that slides to the
- * choice (its meaning under it); on a phone, three rows, each with its meaning.
- */
 function NeedSwitch({
   id,
   labelledBy,
@@ -467,7 +441,7 @@ function NeedSwitch({
             <Check
               aria-hidden
               strokeWidth={2.6}
-              className="size-4 shrink-0 text-brand-300 opacity-0 transition-opacity duration-300 group-has-checked/need:opacity-100 sm:hidden"
+              className="size-4 text-brand-300 opacity-0 transition-opacity duration-300 group-has-checked/need:opacity-100 sm:hidden"
             />
           </label>
         ))}
@@ -493,7 +467,6 @@ function Field({
 }: {
   id: string;
   label: string;
-  /** A word beside the label: "Optional", or how the answer is best given. */
   note?: string;
   error?: string;
   className?: string;
@@ -514,7 +487,7 @@ function Field({
       {children}
       {error ? (
         <p id={`${id}-error`} className="mt-2 flex items-start gap-1.5 text-sm text-red-300">
-          <CircleAlert aria-hidden className="mt-0.75 size-3.5 shrink-0" />
+          <CircleAlert aria-hidden className="mt-0.75 size-3.5" />
           {error}
         </p>
       ) : null}
@@ -540,7 +513,7 @@ function Confirmation({
       <h3
         ref={ref}
         tabIndex={-1}
-        className="mt-9 font-display text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-white [font-stretch:108%] outline-hidden"
+        className="mt-9 font-display text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-white font-stretch-108% outline-hidden"
       >
         Your enquiry is ready to send.
       </h3>

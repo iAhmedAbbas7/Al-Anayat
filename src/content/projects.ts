@@ -1,10 +1,8 @@
 import type { ClientSlug } from "./clients";
 import type { Project, ProjectScope, Testimonial } from "./types";
 
-/** A reference project whose client slug (when present) must match a known client logo. */
 export type ProjectEntry = Project & { readonly clientSlug?: ClientSlug };
 
-/** What each kind of work is called wherever a project's scope is listed. */
 export const scopeLabels: Record<ProjectScope, string> = {
   humidification: "Humidification",
   "energy-saving-fans": "Energy-saving fans",
@@ -14,10 +12,6 @@ export const scopeLabels: Record<ProjectScope, string> = {
   automation: "PLC automation",
 };
 
-/**
- * Reference projects exactly as published on the client's "Typical Case" page (grammar normalised).
- * Entries without a logo on the original page carry no client slug.
- */
 export const projects: readonly ProjectEntry[] = [
   {
     clientSlug: "mekotex",
@@ -32,7 +26,8 @@ export const projects: readonly ProjectEntry[] = [
     clientSlug: "zaman-textile",
     clientName: "Zaman Textile Mills",
     location: "Karachi",
-    summary: "Seven PLC-controlled air humidification plants, with filtration plant and power house",
+    summary:
+      "Seven PLC-controlled air humidification plants, with filtration plant and power house",
     scopes: ["humidification", "automation", "filtration", "power-house"],
     plants: 7,
     plcControlled: true,
@@ -201,7 +196,8 @@ export const projects: readonly ProjectEntry[] = [
     clientSlug: "premium",
     clientName: "Premium Textile",
     location: "Nooriabad",
-    summary: "Energy-saving Carbon Hybrid Fibre fans, carding filtration and power-house ventilation",
+    summary:
+      "Energy-saving Carbon Hybrid Fibre fans, carding filtration and power-house ventilation",
     scopes: ["energy-saving-fans", "filtration", "power-house"],
   },
   {
@@ -256,21 +252,15 @@ export const projects: readonly ProjectEntry[] = [
       ["united-towel", "United Towel Exporters", "Karachi"],
       ["feroze-1888", "Feroze1888 Mills", "Karachi"],
     ] as const
-  ).map(
-    ([clientSlug, clientName, location]): ProjectEntry => ({
-      clientSlug,
-      clientName,
-      location,
-      summary: "Energy-saving Carbon Hybrid Fibre fans",
-      scopes: ["energy-saving-fans"],
-    }),
-  ),
+  ).map(([clientSlug, clientName, location]): ProjectEntry => ({
+    clientSlug,
+    clientName,
+    location,
+    summary: "Energy-saving Carbon Hybrid Fibre fans",
+    scopes: ["energy-saving-fans"],
+  })),
 ];
 
-/**
- * Aggregate figures derived from the published reference list. They are lower bounds — the client's
- * own list covers its main customers only — and are labelled as such wherever they are shown.
- */
 export function getProjectStats() {
   const humidificationProjects = projects.filter((project) =>
     project.scopes.includes("humidification"),
@@ -286,7 +276,7 @@ export function getProjectStats() {
   } as const;
 }
 
-export type TestimonialEntry = Testimonial & { readonly clientSlug: ClientSlug };
+type TestimonialEntry = Testimonial & { readonly clientSlug: ClientSlug };
 
 export const testimonials: readonly TestimonialEntry[] = [
   {

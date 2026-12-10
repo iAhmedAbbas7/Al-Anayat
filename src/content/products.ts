@@ -30,12 +30,9 @@ import spinningDuct from "@/assets/images/products/spinning-duct.webp";
 import waterSupplyPump from "@/assets/images/products/water-supply-pump.webp";
 import weavingDiffuser from "@/assets/images/products/weaving-diffuser.webp";
 
-import type { IndustrySlug, Product, ProductFamily, ProductFamilySlug } from "./types";
+import { getIndustry } from "./industries";
+import type { IndustrySlug, Product, ProductFamily, ProductFamilySlug, Spec } from "./types";
 
-/**
- * The full Al-Anayat catalogue. Copy is taken from the client's product pages and lightly edited for
- * grammar and consistency; specifications are only those the client publishes.
- */
 export const products = [
   {
     slug: "axial-fan",
@@ -160,7 +157,11 @@ export const products = [
     summary: "High-pressure airflow at the comber line, with a special impeller design.",
     description:
       "Enables high-pressure airflow at the comber line, with intake on one side and a special high-efficiency impeller design.",
-    highlights: ["Built for the comber line", "Single-side intake", "Special high-efficiency impeller"],
+    highlights: [
+      "Built for the comber line",
+      "Single-side intake",
+      "Special high-efficiency impeller",
+    ],
     specs: [{ label: "Intake", value: "Single side" }],
     family: "fans",
     industries: ["spinning", "ginning"],
@@ -456,7 +457,11 @@ export const products = [
     summary: "Online plant connectivity with automatic air-change control and live data.",
     description:
       "AURA 5.0 brings online connection, automatic air-change control, live graphics and data comparisons to Al-Anayat air systems.",
-    highlights: ["Online connection", "Automatic air-change control", "Graphics and data comparisons"],
+    highlights: [
+      "Online connection",
+      "Automatic air-change control",
+      "Graphics and data comparisons",
+    ],
     specs: [],
     family: "controls",
     industries: ["air-humidification", "weaving", "spinning"],
@@ -469,8 +474,7 @@ export const products = [
     slug: "water-supply-pump",
     name: "Water Supply Pump",
     summary: "Outstanding products, premium support and maximum reliability.",
-    description:
-      "Water supply pumps backed by premium support and built for maximum reliability.",
+    description: "Water supply pumps backed by premium support and built for maximum reliability.",
     highlights: ["Premium support", "Maximum reliability"],
     specs: [],
     family: "air-handling",
@@ -568,8 +572,7 @@ export const productFamilies = [
     slug: "controls",
     name: "Controls & Automation",
     shortName: "Controls",
-    summary:
-      "AURA 5.0, HMIs, PLC panels and precision instruments that keep conditions on target.",
+    summary: "AURA 5.0, HMIs, PLC panels and precision instruments that keep conditions on target.",
   },
 ] as const satisfies readonly ProductFamily[];
 
@@ -582,11 +585,17 @@ export function getProduct(slug: ProductSlug): Product {
 }
 
 export function getProductsByIndustry(industry: IndustrySlug): readonly Product[] {
-  return products.filter((product) =>
-    (product.industries as readonly IndustrySlug[]).includes(industry),
-  );
+  return products.filter((product) => product.industries.some((tag) => tag === industry));
 }
 
 export function getProductsByFamily(family: ProductFamilySlug): readonly Product[] {
   return products.filter((product) => product.family === family);
+}
+
+export function productIndustryNames(product: Product): string {
+  return product.industries.map((slug) => getIndustry(slug).shortName).join(" · ");
+}
+
+export function productLeadSpec(product: Product): Spec {
+  return product.specs[0] ?? { label: "Feature", value: product.highlights[0] };
 }

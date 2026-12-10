@@ -1,9 +1,13 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { Container, Eyebrow } from "@/components/ui/primitives";
+import { CornerMarks } from "@/components/ui/corner-marks";
+import { HeroTitle } from "@/components/ui/hero-heading";
+import { Container } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
+import { twoDigits } from "@/lib/format";
+import { heroDelay } from "@/lib/motion";
 
 import { StatusDrawing, type DrawingState } from "./status-drawing";
 
@@ -13,31 +17,12 @@ export interface StatusLink {
   readonly href: string;
 }
 
-/** What the drawing's title block reads. */
-export interface DrawingSheet {
+interface DrawingSheet {
   readonly number: string;
   readonly title: string;
   readonly status: string;
 }
 
-/** Staggered CSS entrance, as in the heroes (no JavaScript, so it never waits on hydration). */
-const enter = (ms: number) => ({ ["--hero-delay" as string]: `${ms}ms` }) as CSSProperties;
-const pad = (value: number) => String(value).padStart(2, "0");
-
-const CORNERS = [
-  "-top-px -left-px rounded-tl-[1.75rem] border-t border-l",
-  "-top-px -right-px rounded-tr-[1.75rem] border-t border-r",
-  "-bottom-px -left-px rounded-bl-[1.75rem] border-b border-l",
-  "-bottom-px -right-px rounded-br-[1.75rem] border-b border-r",
-] as const;
-
-/**
- * The screen shown when a page can't be: not found, failed, or not built yet. The site's dark
- * first screen, with the message and the way on to the left and, to the right, an engineering
- * drawing of a duct run in the same state (see StatusDrawing), its title block filled in.
- * Shared by server (not-found) and client (error) boundaries, so it holds no state. `id` must be
- * unique across pages (visited pages stay mounted).
- */
 export function StatusScreen({
   id,
   eyebrow,
@@ -52,7 +37,6 @@ export function StatusScreen({
 }: {
   id: string;
   eyebrow: string;
-  /** The H1 reads `title` then `highlight` (set in the brand gradient). */
   title: string;
   highlight: string;
   lead: ReactNode;
@@ -77,25 +61,16 @@ export function StatusScreen({
       </div>
 
       <Container className="grid grid-cols-1 gap-x-14 gap-y-12 lg:grid-cols-12">
-        {/* With links, the message and the links keep together beside the drawing, centred on it. */}
         <div className={cn("lg:col-span-6", hasLinks ? "lg:self-end" : "lg:self-center")}>
-          <div style={enter(0)} className="hero-in">
-            <Eyebrow tone="dark">{eyebrow}</Eyebrow>
-          </div>
-          <h1 id={titleId} style={enter(80)} className="hero-in mt-6 type-hero text-balance">
-            {title}{" "}
-            <span className="bg-linear-to-r from-brand-300 via-brand-400 to-brand-500 bg-clip-text text-transparent">
-              {highlight}
-            </span>
-          </h1>
+          <HeroTitle id={titleId} kicker={eyebrow} title={title} highlight={highlight} delay={0} />
           <p
-            style={enter(160)}
+            style={heroDelay(160)}
             className="hero-in mt-6 max-w-xl type-lead text-pretty text-steel-300"
           >
             {lead}
           </p>
           <div
-            style={enter(240)}
+            style={heroDelay(240)}
             className="hero-in mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
           >
             {actions}
@@ -103,20 +78,14 @@ export function StatusScreen({
         </div>
 
         <figure
-          style={enter(320)}
+          style={heroDelay(320)}
           className={cn(
-            "hero-in relative rounded-[1.75rem] border border-white/10 bg-white/[0.025] p-2.5 sm:p-3 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:self-center",
+            "hero-in relative rounded-[1.75rem] border border-white/10 bg-white/2.5 p-2.5 sm:p-3 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:self-center",
             hasLinks && "lg:row-span-2",
           )}
         >
-          {CORNERS.map((corner) => (
-            <span
-              key={corner}
-              aria-hidden
-              className={cn("absolute size-7 border-brand-400/60", corner)}
-            />
-          ))}
-          <div className="relative overflow-hidden rounded-[1.25rem] border border-white/[0.07] px-4 pt-8 pb-5 sm:px-8 sm:pt-12 sm:pb-8">
+          <CornerMarks inset="edge" className="size-7 border-brand-400/60" />
+          <div className="relative overflow-hidden rounded-[1.25rem] border border-white/7 px-4 pt-8 pb-5 sm:px-8 sm:pt-12 sm:pb-8">
             <div
               aria-hidden
               className="absolute inset-0 bg-grid-dark mask-[radial-gradient(ellipse_75%_70%_at_50%_45%,black,transparent)]"
@@ -124,7 +93,7 @@ export function StatusScreen({
             <StatusDrawing state={drawing} className="relative block h-auto w-full" />
           </div>
           <figcaption>
-            <dl className="mt-2.5 grid grid-cols-2 overflow-hidden rounded-[1.25rem] border border-white/[0.07] font-mono text-[0.58rem] tracking-[0.14em] uppercase sm:mt-3 sm:grid-cols-4">
+            <dl className="mt-2.5 grid grid-cols-2 overflow-hidden rounded-[1.25rem] border border-white/7 font-mono text-[0.58rem] tracking-[0.14em] uppercase sm:mt-3 sm:grid-cols-4">
               {[
                 ["Drawing", sheet.number],
                 ["Title", sheet.title],
@@ -134,7 +103,7 @@ export function StatusScreen({
                 <div
                   key={term}
                   className={cn(
-                    "min-w-0 border-white/[0.07] px-4 py-3",
+                    "min-w-0 border-white/7 px-4 py-3",
                     index % 2 === 0 && "border-r",
                     index < 2 && "border-b sm:border-b-0",
                     index === 1 && "sm:border-r",
@@ -151,7 +120,7 @@ export function StatusScreen({
         {links && hasLinks ? (
           <nav
             aria-label={linksLabel}
-            style={enter(320)}
+            style={heroDelay(320)}
             className="hero-in lg:col-span-6 lg:row-start-2 lg:self-start"
           >
             <p className="type-eyebrow text-steel-500">{linksLabel}</p>
@@ -173,7 +142,7 @@ function StatusLinkRow({ link, index }: { link: StatusLink; index: number }) {
   const content = (
     <>
       <span className="w-5 shrink-0 font-mono text-[0.62rem] tracking-[0.14em] text-brand-300">
-        {pad(index + 1)}
+        {twoDigits(index + 1)}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium text-white">{link.label}</span>
@@ -183,7 +152,7 @@ function StatusLinkRow({ link, index }: { link: StatusLink; index: number }) {
       </span>
       <ArrowUpRight
         aria-hidden
-        className="size-4.5 shrink-0 text-steel-500 transition-[rotate,color] duration-300 group-hover:rotate-45 group-hover:text-white"
+        className="size-4.5 text-steel-500 transition-[rotate,color] duration-300 group-hover:rotate-45 group-hover:text-white"
       />
     </>
   );

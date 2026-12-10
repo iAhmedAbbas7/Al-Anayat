@@ -1,7 +1,6 @@
 import type { ProductSlug } from "./products";
-import type { IndustrySlug } from "./types";
+import type { HeroCopy, IndustrySlug } from "./types";
 
-/** The part of the mill drawing a job lights up. */
 export type MillZone =
   | "condition"
   | "water"
@@ -13,28 +12,16 @@ export type MillZone =
   | "compact"
   | "control";
 
-export interface IndustryJob {
+interface IndustryJob {
   readonly zone: MillZone;
-  /** One word, for the progress bars and labels. */
   readonly label: string;
   readonly title: string;
   readonly body: string;
-  /** The lead product first: it stands for the job in the lead-equipment deck. */
   readonly products: readonly ProductSlug[];
 }
 
-export interface IndustryPage {
+export interface IndustryPage extends HeroCopy {
   readonly slug: IndustrySlug;
-  readonly kicker: string;
-  /** The H1 reads `title` then `highlight` (set in the brand gradient). */
-  readonly title: string;
-  readonly highlight: string;
-  readonly lead: string;
-  /**
-   * The light statement section after the hero: `muted` then `statement` read as one heading over
-   * the drawing of the process, whose departments are `stages`, in order. For the drawing's legend,
-   * `air` names what its dotted lines are and `away` what its downward arrows take away.
-   */
   readonly process: {
     readonly eyebrow: string;
     readonly muted: string;
@@ -44,7 +31,6 @@ export interface IndustryPage {
     readonly air: string;
     readonly away: string;
   };
-  /** The scroll film through the mill; its title reads `title` then `highlight`, like the H1. */
   readonly film: {
     readonly eyebrow: string;
     readonly title: string;
@@ -54,12 +40,11 @@ export interface IndustryPage {
   readonly jobs: readonly IndustryJob[];
 }
 
-/** Industry pages built so far. Every product slug must carry the industry in its own `industries` tags. */
 export const industryPages = [
   {
     slug: "spinning",
     kicker: "From blow room to winding",
-    title: "Air engineering for",
+    headline: "Air engineering for",
     highlight: "spinning mills.",
     lead: "Humidification, comber and card waste extraction, filtration, baling and automation, designed, manufactured and commissioned by Al-Anayat.",
     process: {
@@ -127,14 +112,21 @@ export const industryPages = [
         label: "Control",
         title: "Keep it on target",
         body: "Sensors read temperature, humidity and pressure across the mill. Panels and the HMI hold every system on target, and AURA 5.0 puts the plant online.",
-        products: ["automation-panel", "humidity-control", "electrical-instruments", "electrical-panel", "hmi", "aura-5"],
+        products: [
+          "automation-panel",
+          "humidity-control",
+          "electrical-instruments",
+          "electrical-panel",
+          "hmi",
+          "aura-5",
+        ],
       },
     ],
   },
   {
     slug: "weaving",
     kicker: "Air-jet and terry weaving",
-    title: "Air engineering for",
+    headline: "Air engineering for",
     highlight: "weaving mills.",
     lead: "Humidification plants, weaving diffusers, rotary filtration and automatic control for air-jet and terry looms, designed, manufactured and commissioned by Al-Anayat.",
     process: {
@@ -180,14 +172,21 @@ export const industryPages = [
         label: "Control",
         title: "Keep it on target",
         body: "Sensors read temperature, humidity and pressure across the hall. PLC panels and the HMI hold the plant on target automatically, and AURA 5.0 puts it online.",
-        products: ["humidity-control", "automation-panel", "hmi", "electrical-panel", "electrical-instruments", "aura-5"],
+        products: [
+          "humidity-control",
+          "automation-panel",
+          "hmi",
+          "electrical-panel",
+          "electrical-instruments",
+          "aura-5",
+        ],
       },
     ],
   },
   {
     slug: "ginning",
     kicker: "From cotton yard to bale press",
-    title: "Air engineering for",
+    headline: "Air engineering for",
     highlight: "ginning mills.",
     lead: "Cotton conveying, fibre separation, dust collection, waste compaction and control for cotton gins, designed, manufactured and commissioned by Al-Anayat.",
     process: {
@@ -247,7 +246,7 @@ export const industryPages = [
   {
     slug: "air-humidification",
     kicker: "Temperature and humidity, held steady",
-    title: "Air engineering for",
+    headline: "Air engineering for",
     highlight: "humidification.",
     lead: "Air washers, package A/C units, high-efficiency fans, water pumps and humidity control, designed, manufactured and commissioned by Al-Anayat.",
     process: {
@@ -300,7 +299,7 @@ export const industryPages = [
   {
     slug: "waste-collection",
     kicker: "From every machine to the compactor",
-    title: "Air engineering for",
+    headline: "Air engineering for",
     highlight: "waste collection.",
     lead: "Transport and radial fans, pre-filters, package filters, fibre separators and compactors, designed, manufactured and commissioned by Al-Anayat.",
     process: {
@@ -356,4 +355,8 @@ const pageIndex = new Map<string, IndustryPage>(industryPages.map((page) => [pag
 
 export function getIndustryPage(slug: string): IndustryPage | undefined {
   return pageIndex.get(slug);
+}
+
+export function industryPageTitle(page: IndustryPage) {
+  return `${page.headline} ${page.highlight}`.replace(/\.$/, "");
 }

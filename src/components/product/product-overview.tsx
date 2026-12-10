@@ -1,29 +1,24 @@
 import { Phone } from "lucide-react";
 import Image from "next/image";
-import type { CSSProperties } from "react";
 
 import logoMark from "@/assets/images/brand/logo-mark.webp";
+import type { ProductSectionProps } from "@/components/product/section-props";
 import { Container } from "@/components/ui/primitives";
-import type { CatalogueEntry } from "@/content/catalogue";
-import { getIndustry } from "@/content/industries";
+import { RevealRule } from "@/components/ui/reveal-rule";
+import { productIndustryNames } from "@/content/products";
 import { site } from "@/content/site";
-import type { Placement } from "@/content/systems";
 import { cn } from "@/lib/cn";
+import { twoDigits } from "@/lib/format";
+import { revealDelay } from "@/lib/motion";
 
 interface Cell {
   label: string;
   value: string;
-  /** Always takes a full row. */
   wide?: boolean;
 }
 
-/** Values longer than this take a full row of the title block. */
 const LONG_VALUE = 26;
 
-const delay = (ms: number) => ({ ["--reveal-delay" as string]: `${ms}ms` }) as CSSProperties;
-const pad = (value: number) => String(value).padStart(2, "0");
-
-/** Pairs cells two to a row; a long value, or a cell left without a partner, spans the full row. */
 function toRows(cells: readonly Cell[]): (Cell & { full: boolean })[] {
   const laid: (Cell & { full: boolean })[] = [];
   let open: number | null = null;
@@ -43,11 +38,7 @@ function toRows(cells: readonly Cell[]): (Cell & { full: boolean })[] {
   return laid;
 }
 
-/**
- * The product in words: the client's description, its key features, and a datasheet drawn as an
- * engineering title block (published specifications only, plus where the product is used).
- */
-export function ProductOverview({ entry, placement }: { entry: CatalogueEntry; placement: Placement | undefined }) {
+export function ProductOverview({ entry, placement }: ProductSectionProps) {
   const { product, family, code } = entry;
   const titleId = `${product.slug}-overview-title`;
   const rows = toRows([
@@ -56,53 +47,64 @@ export function ProductOverview({ entry, placement }: { entry: CatalogueEntry; p
     ...product.specs,
     {
       label: "Used in",
-      value: product.industries.map((slug) => getIndustry(slug).shortName).join(" · "),
+      value: productIndustryNames(product),
       wide: true,
     },
     ...(placement
       ? [
           { label: "System", value: placement.system.title },
-          { label: "Stage", value: `${pad(placement.stageIndex + 1)} · ${placement.stage.title}` },
+          {
+            label: "Stage",
+            value: `${twoDigits(placement.stageIndex + 1)} · ${placement.stage.title}`,
+          },
         ]
       : []),
   ]);
 
   return (
-    <section aria-labelledby={titleId} className="relative isolate bg-white py-20 sm:py-24 lg:py-28">
+    <section
+      aria-labelledby={titleId}
+      className="relative isolate bg-white py-20 sm:py-24 lg:py-28 pointer-coarse:content-auto"
+    >
       <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="bg-grid-light absolute inset-x-0 top-0 h-96 mask-[linear-gradient(to_bottom,black,transparent)]" />
+        <div className="absolute inset-x-0 top-0 h-96 bg-grid-light mask-[linear-gradient(to_bottom,black,transparent)]" />
         <div className="absolute -top-56 -right-40 size-176 rounded-full bg-[radial-gradient(circle,rgb(24_152_208/0.07),transparent_65%)]" />
       </div>
 
       <Container className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-6">
-          <h2 id={titleId} className="reveal type-eyebrow inline-flex items-center gap-2.5 text-brand-700">
+          <h2
+            id={titleId}
+            className="reveal inline-flex items-center gap-2.5 type-eyebrow text-brand-700"
+          >
             <span aria-hidden className="size-1.5 rotate-45 bg-current" />
             Overview
           </h2>
           <p
-            className="reveal mt-6 text-[clamp(1.2rem,1rem+0.7vw,1.6rem)] leading-[1.5] font-medium tracking-[-0.012em] text-pretty text-ink-950"
-            style={delay(80)}
+            className="reveal mt-6 text-[clamp(1.2rem,1rem+0.7vw,1.6rem)] leading-normal font-medium tracking-[-0.012em] text-pretty text-ink-950"
+            style={revealDelay(80)}
           >
             {product.description}
           </p>
 
           <div className="mt-12 lg:mt-14">
-            <h3 className="reveal font-mono text-[0.64rem] tracking-[0.16em] text-steel-500 uppercase">Key features</h3>
+            <h3 className="reveal font-mono text-[0.64rem] tracking-[0.16em] text-steel-600 uppercase">
+              Key features
+            </h3>
             <ol className="mt-4 border-b border-line">
               {product.highlights.map((highlight, index) => (
                 <li
                   key={highlight}
                   className="reveal relative flex items-baseline gap-5 py-4 sm:py-5"
-                  style={delay(80 + index * 90)}
+                  style={revealDelay(80 + index * 90)}
                 >
-                  <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-line" />
-                  <span
-                    aria-hidden
-                    className="process-rule absolute inset-x-0 top-0 h-px bg-linear-to-r from-brand-500 via-brand-400/60 to-transparent"
-                  />
-                  <span className="font-mono text-[0.7rem] text-brand-700 tabular-nums">{pad(index + 1)}</span>
-                  <span className="text-base font-medium text-pretty text-ink-950 sm:text-[1.05rem]">{highlight}</span>
+                  <RevealRule />
+                  <span className="font-mono text-[0.7rem] text-brand-700 tabular-nums">
+                    {twoDigits(index + 1)}
+                  </span>
+                  <span className="text-base font-medium text-pretty text-ink-950 sm:text-[1.05rem]">
+                    {highlight}
+                  </span>
                 </li>
               ))}
             </ol>
@@ -111,13 +113,15 @@ export function ProductOverview({ entry, placement }: { entry: CatalogueEntry; p
 
         <div className="lg:col-span-5 lg:col-start-8">
           <div
-            className="reveal overflow-hidden rounded-[1.5rem] border border-line bg-white shadow-[0_40px_80px_-56px_rgb(8_17_28/0.45)]"
-            style={delay(120)}
+            className="reveal overflow-hidden rounded-3xl border border-line bg-white shadow-[0_40px_80px_-56px_rgb(8_17_28/0.45)]"
+            style={revealDelay(120)}
           >
             <div className="flex items-center justify-between gap-4 border-b border-line bg-canvas/70 px-5 py-4 sm:px-6">
               <div className="min-w-0">
-                <h3 className="font-mono text-[0.6rem] tracking-[0.16em] text-brand-700 uppercase">Datasheet</h3>
-                <p className="mt-1 truncate font-display text-[1.1rem] font-semibold tracking-[-0.01em] text-ink-950 font-stretch-106%">
+                <h3 className="font-mono text-[0.6rem] tracking-[0.16em] text-brand-700 uppercase">
+                  Datasheet
+                </h3>
+                <p className="mt-1 font-display text-[1.1rem] font-semibold tracking-[-0.01em] text-balance text-ink-950 font-stretch-106%">
                   {product.name}
                 </p>
               </div>
@@ -126,9 +130,16 @@ export function ProductOverview({ entry, placement }: { entry: CatalogueEntry; p
 
             <dl className="grid grid-cols-2 gap-px bg-line">
               {rows.map((row) => (
-                <div key={row.label} className={cn("bg-white px-5 py-4 sm:px-6", row.full && "col-span-2")}>
-                  <dt className="font-mono text-[0.6rem] tracking-[0.16em] text-steel-500 uppercase">{row.label}</dt>
-                  <dd className="mt-1.5 text-[0.95rem] leading-snug font-medium text-pretty text-ink-950">{row.value}</dd>
+                <div
+                  key={row.label}
+                  className={cn("bg-white px-5 py-4 sm:px-6", row.full && "col-span-2")}
+                >
+                  <dt className="font-mono text-[0.6rem] tracking-[0.16em] text-steel-600 uppercase">
+                    {row.label}
+                  </dt>
+                  <dd className="mt-1.5 text-[0.95rem] leading-snug font-medium text-pretty text-ink-950">
+                    {row.value}
+                  </dd>
                 </div>
               ))}
             </dl>

@@ -1,35 +1,30 @@
-import Image from "next/image";
-
+import { ClientLogo } from "@/components/ui/client-logo";
 import { Container } from "@/components/ui/primitives";
 import { clients } from "@/content/clients";
 import { projects } from "@/content/projects";
 import type { Client } from "@/content/types";
 import { cn } from "@/lib/cn";
-import { opticalSize, type LogoSlot } from "@/lib/optical-size";
+import type { LogoSlot } from "@/lib/optical-size";
 
-/** The marquee's slot, in which logos of very different shapes are optically balanced. */
 const LOGO_SLOT: LogoSlot = { area: 4400, maxWidth: 168, maxHeight: 50, maxUpscale: 1.25 };
 
 function LogoItem({ client, decorative = false }: { client: Client; decorative?: boolean }) {
-  const size = opticalSize(client.logo, LOGO_SLOT);
   return (
     <li className="flex h-16 shrink-0 items-center justify-center px-7 sm:px-10">
-      <Image
-        src={client.logo}
-        alt={decorative ? "" : client.name}
-        width={size.width}
-        height={size.height}
-        sizes={`${size.width}px`}
+      <ClientLogo
+        logo={client.logo}
+        name={client.name}
+        slot={LOGO_SLOT}
+        decorative={decorative}
         className="object-contain opacity-55 grayscale transition-[opacity,filter] duration-500 ease-out-expo hover:opacity-100 hover:grayscale-0"
       />
     </li>
   );
 }
 
-/** One infinitely scrolling row; the list is duplicated (copy hidden from assistive tech) for a seamless loop. */
 function MarqueeRow({ items, reverse = false }: { items: readonly Client[]; reverse?: boolean }) {
   return (
-    <div className="group/marquee flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+    <div className="group/marquee flex overflow-hidden mask-[linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
       <div
         className={cn(
           "motion-safe-only flex w-max shrink-0 group-hover/marquee:[animation-play-state:paused]",
@@ -54,13 +49,16 @@ function MarqueeRow({ items, reverse = false }: { items: readonly Client[]; reve
 export function ClientMarquee() {
   const half = Math.ceil(clients.length / 2);
   return (
-    <section aria-labelledby="clients-title" className="border-b border-line bg-white">
+    <section
+      aria-labelledby="clients-title"
+      className="border-b border-line bg-white pointer-coarse:content-auto"
+    >
       <Container className="grid grid-cols-1 items-center gap-8 py-14 lg:grid-cols-12 lg:gap-0 lg:py-16">
         <div className="lg:col-span-3 lg:border-r lg:border-line lg:py-4 lg:pr-10">
           <p className="type-eyebrow text-brand-700">Our clients</p>
           <h2
             id="clients-title"
-            className="mt-3 font-display text-xl leading-snug font-semibold tracking-tight text-balance text-ink-950 [font-stretch:106%] sm:text-2xl"
+            className="mt-3 font-display text-xl leading-snug font-semibold tracking-tight text-balance text-ink-950 font-stretch-106% sm:text-2xl"
           >
             Trusted by {clients.length}+ of Pakistan&apos;s leading textile mills.
           </h2>

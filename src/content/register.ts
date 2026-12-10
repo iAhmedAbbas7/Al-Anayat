@@ -1,14 +1,10 @@
 import type { StaticImageData } from "next/image";
 
+import { twoDigits } from "@/lib/format";
+
 import { getClient } from "./clients";
 import { projects, testimonials, type ProjectEntry } from "./projects";
 import type { ProjectScope } from "./types";
-
-/**
- * The reference list as the projects page sets it out: the published projects in two chapters,
- * humidification first, numbered straight through. Mills that had the same work done in the same
- * city are listed together. Nothing is added to what the list publishes.
- */
 
 export interface RegisterClient {
   readonly name: string;
@@ -16,9 +12,7 @@ export interface RegisterClient {
 }
 
 export interface RegisterEntry {
-  /** Its number on the list: "07", or "29–37" for mills listed together. */
   readonly number: string;
-  /** The mill, or how many are listed together ("Nine mills"). */
   readonly name: string;
   readonly location: string;
   readonly summary: string;
@@ -27,22 +21,17 @@ export interface RegisterEntry {
   readonly looms?: number;
   readonly loomPlatform?: string;
   readonly clients: readonly RegisterClient[];
-  /** What the client's chief executive said of us, beside the client's first project. */
   readonly remark?: { readonly quote: string; readonly author: string; readonly role: string };
 }
 
 export interface RegisterChapter {
   readonly id: "humidification" | "energy";
   readonly title: string;
-  /** Projects in the chapter, each of the mills listed together counted. */
   readonly projects: number;
   readonly entries: readonly RegisterEntry[];
 }
 
-/** Mills with the same work in the same city are listed together from this many. */
 const TOGETHER_FROM = 3;
-
-const pad = (value: number) => String(value).padStart(2, "0");
 
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const inWords = (count: number) => WORDS[count] ?? String(count);
@@ -78,7 +67,7 @@ function chapter(
       if (listed.has(work(project))) continue;
       listed.add(work(project));
       entries.push({
-        number: `${pad(number)}–${pad(number + together.length - 1)}`,
+        number: `${twoDigits(number)}–${twoDigits(number + together.length - 1)}`,
         name: `${inWords(together.length)} mills`,
         location: project.location,
         summary: project.summary,
@@ -89,7 +78,7 @@ function chapter(
       continue;
     }
     entries.push({
-      number: pad(number),
+      number: twoDigits(number),
       name: project.clientName,
       location: project.location,
       summary: project.summary,

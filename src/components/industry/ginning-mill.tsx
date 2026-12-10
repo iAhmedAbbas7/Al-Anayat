@@ -1,8 +1,10 @@
-import { tagOrder, type MillBox, type MillDrawing } from "./mill";
+import { scallop } from "@/lib/path";
+
+import { fanBlades, millSlice, zigzag, type MillBox, type MillDrawing } from "./mill";
+import { MillFan, MillSensor } from "./mill-parts";
 
 const VIEW: MillBox = { x: 0, y: 56, width: 1200, height: 404 };
 
-/** Departments along the floor, in process order (x ranges in drawing units). */
 const DEPARTMENTS = [
   { label: "Cotton yard", from: 20, to: 220 },
   { label: "Cleaning", from: 220, to: 372 },
@@ -11,44 +13,29 @@ const DEPARTMENTS = [
   { label: "Filter room", from: 940, to: 1180 },
 ] as const;
 
-/** Gin stand centres; each sends its lint up to the flue just behind it. */
 const GIN_STANDS = [430, 540, 650];
 const lintOut = (x: number) => x + 30;
-/** Pressure sensors: on the exhaust duct, on the lint flue, across the drum filter. */
 const SENSORS = [
   { x: 560, y: 152, stem: "M560 140 V147.5" },
   { x: 600, y: 246, stem: "M600 234 V241.5" },
   { x: 1050, y: 232, stem: "M1040 232 H1045.5" },
 ];
 
-const r = (value: number) => Math.round(value * 10) / 10;
-
-/** The heap of seed cotton in the yard: a lobed mound on the ground. */
 const HEAP = (() => {
   const [cx, base, rx, ry, lobes] = [116, 380, 82, 60, 9];
   const points = Array.from({ length: lobes + 1 }, (_, k) => {
     const angle = Math.PI + (Math.PI * k) / lobes;
     return [cx + Math.cos(angle) * rx, base + Math.sin(angle) * ry] as const;
   });
-  let d = `M${r(points[0][0])} ${r(points[0][1])}`;
-  for (let k = 0; k < lobes; k++) {
-    const [x1, y1] = points[k];
-    const [x2, y2] = points[k + 1];
-    const radius = r(Math.hypot(x2 - x1, y2 - y1) * 0.62);
-    d += ` A${radius} ${radius} 0 0 1 ${r(x2)} ${r(y2)}`;
-  }
-  return `${d} Z`;
+  return scallop(points, false);
 })();
 
-/** A slice of the mill, full height, starting at `x`: what a phone frames at a time. */
-const slice = (x: number, width = 340): MillBox => ({ x, y: VIEW.y, width, height: VIEW.height });
+const slice = millSlice(VIEW);
 
-/**
- * The ginning mill as the film sees it: the whole section, the camera's framing for each beat, and
- * the labels pinned to each job's equipment.
- */
 export const ginningMill: MillDrawing = {
   view: VIEW,
+  departments: DEPARTMENTS,
+  dimension: { line: 446, label: 439 },
   wide: {
     opening: VIEW,
     convey: { x: 40, y: 120, width: 880, height: 290 },
@@ -58,16 +45,11 @@ export const ginningMill: MillDrawing = {
     control: VIEW,
   },
   narrow: {
-    // A fly-over, yard to filter room, with everything running.
     opening: [slice(0, 400), slice(800, 400)],
-    // Up the telescope, through the separator and its fan, along the lint flue to the condenser.
     convey: [slice(30), slice(300), slice(600)],
-    // From the cleaner's pickup along the trash line to the dust collection system.
     extract: [slice(220), slice(560), slice(860)],
-    // From the transport fan along the exhaust duct to the filters.
     filter: [slice(260), slice(600), slice(860)],
     compact: [{ x: 930, y: 200, width: 270, height: 220 }],
-    // The panels, then the sensors along the lines.
     control: [slice(180), slice(520), slice(860)],
   },
   tags: [
@@ -87,44 +69,15 @@ export const ginningMill: MillDrawing = {
   ],
 };
 
-/** A fan's impeller, as on a flow diagram. */
-const blades = (x: number, y: number) =>
-  `M${x} ${y} q6 -9 0 -12 M${x} ${y} q9 6 12 0 M${x} ${y} q-6 9 0 12 M${x} ${y} q-9 -6 -12 0`;
-
-/** A filter bag's pleats, as a zigzag down a column. */
-const pleats = (x: number, top: number, bottom: number) => {
-  let d = `M${x} ${top}`;
-  for (let y = top + 8, k = 1; y <= bottom; y += 8, k++) d += ` L${x + (k % 2 ? 7 : 0)} ${y}`;
-  return d;
-};
-
-/**
- * A section through a cotton ginning mill: the yard and its heap of seed cotton on the left, the gin
- * house under its pitched roof (separator and cleaner, gin stands, lint cleaner, condenser over the
- * press) and the filter room on the right. Each job's equipment is a zone (`data-z`) that the film
- * lights up; flows (`mill-flow`) show where the air goes. Not to scale.
- */
 export function GinningMill() {
   return (
-    <svg
-      aria-hidden
-      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}
-      preserveAspectRatio="xMidYMid meet"
-      className="mill-svg"
-    >
-      {/* ---------- Building ---------- */}
+    <>
       <g className="mill-shell">
         <path d="M8 380 H1192" className="mill-ground" />
-        {/*
-          Gin house: pitched roof, an opening for the telescope's pipe, and openings into the filter
-          room for the exhaust duct and the condenser's air.
-        */}
         <path d="M220 380 V161 M220 145 V120 L580 76 L940 120 V126 M940 142 V204 M940 216 V322" />
-        {/* Filter room, with openings for the package filter's exhaust and the dust collector's. */}
         <path d="M940 120 H1062 M1074 120 H1184 V244 M1184 256 V380" />
       </g>
 
-      {/* ---------- The seed cotton, heaped in the yard ---------- */}
       <g className="mill-cotton">
         <path d={HEAP} />
         <path
@@ -133,19 +86,17 @@ export function GinningMill() {
         />
       </g>
 
-      {/* ---------- Machines, in process order ---------- */}
       <g className="mill-machine">
-        {/* Cylinder cleaner under the separator, its trash hopper below. */}
         <path d="M270 198 V206 M282 198 V206" />
         <path d="M240 206 H330 V258 L296 272 H274 L240 258 Z" />
         {[258, 276, 294, 312].map((x) => (
           <circle key={x} cx={x} cy={228} r={7} />
         ))}
         <path d="M250 244 H320" strokeDasharray="2 3" />
-        {/* Distributor: the screw conveyor that feeds every gin stand. */}
         <rect x={336} y={264} width={364} height={14} rx={3} />
-        <path d={Array.from({ length: 23 }, (_, k) => `M${344 + k * 15.5} 265.5 l6 11`).join(" ")} />
-        {/* Gin stands: feeder on top, the seed roll against the saws. */}
+        <path
+          d={Array.from({ length: 23 }, (_, k) => `M${344 + k * 15.5} 265.5 l6 11`).join(" ")}
+        />
         {GIN_STANDS.map((x) => (
           <g key={x}>
             <path d={`M${x - 6} 278 V282 M${x + 6} 278 V282`} />
@@ -156,11 +107,9 @@ export function GinningMill() {
             <path d={`M${x - 36} 366 H${x + 36}`} />
           </g>
         ))}
-        {/* Lint cleaner, up on its frame. */}
         <path d="M718 250 V380 M776 250 V380 M718 316 H776" />
         <rect x={712} y={206} width={70} height={44} rx={3} />
         <circle cx={747} cy={228} r={12} />
-        {/* Bale press under the condenser, and a finished bale. */}
         <path d="M822 270 V380 M882 270 V380" />
         <rect x={818} y={262} width={68} height={8} rx={2} />
         <rect x={830} y={290} width={44} height={90} rx={2} />
@@ -169,7 +118,6 @@ export function GinningMill() {
         <path d="M905 344 V380 M921 344 V380 M894 362 H932" />
       </g>
 
-      {/* ---------- 01 Convey: telescope, separator and transport fan, lint flue, condenser ---------- */}
       <g data-z="convey">
         <path
           d="M246 146 H140 A29 29 0 0 0 111 175 V300 M246 160 H140 A15 15 0 0 0 125 175 V300 M111 300 l-5 9 M125 300 l5 9"
@@ -179,9 +127,7 @@ export function GinningMill() {
         <circle cx={276} cy={160} r={16} className="mill-part-line" />
         <rect x={266} y={186} width={20} height={12} rx={2} className="mill-part" />
         <path d="M306 155 H321 M306 167 H321" className="mill-part-line" />
-        <circle cx={334} cy={161} r={13} className="mill-part" />
-        <path d={blades(334, 161)} className="mill-part-line" />
-        {/* Each gin stand's lint goes up behind the distributor to the flue. */}
+        <MillFan x={334} y={161} radius={13} />
         {GIN_STANDS.map((x) => (
           <path
             key={x}
@@ -196,14 +142,20 @@ export function GinningMill() {
         <circle cx={852} cy={228} r={15} className="mill-part-line" />
         <path d="M118 308 V175 A22 22 0 0 1 140 153 H276 M276 161 H321" className="mill-flow" />
         {GIN_STANDS.map((x) => (
-          <path key={x} d={`M${lintOut(x)} 298 V280 M${lintOut(x)} 262 V228`} className="mill-flow" />
+          <path
+            key={x}
+            d={`M${lintOut(x)} 298 V280 M${lintOut(x)} 262 V228`}
+            className="mill-flow"
+          />
         ))}
         <path d="M460 228 H830 M852 252 V292" className="mill-flow" />
       </g>
 
-      {/* ---------- 02 Extract: pickups and dampers, trash line, dust collection system ---------- */}
       <g data-z="extract">
-        <path d="M280 272 V390 M290 272 V390 M742 250 V390 M752 250 V390" className="mill-part-line" />
+        <path
+          d="M280 272 V390 M290 272 V390 M742 250 V390 M752 250 V390"
+          className="mill-part-line"
+        />
         {GIN_STANDS.map((x) => (
           <path key={x} d={`M${x - 5} 380 V390 M${x + 5} 380 V390`} className="mill-part-line" />
         ))}
@@ -224,31 +176,47 @@ export function GinningMill() {
         ))}
         <path d="M1142 268 V263 M1154 268 V263" className="mill-part-line" />
         <circle cx={1148} cy={250} r={13} className="mill-part" />
-        <path d={`${blades(1148, 250)} M1160 244 H1194 M1160 256 H1194 M1194 240 V260`} className="mill-part-line" />
-        <path d="M285 274 V396 H1110 V324 H1130 M747 252 V396 M1148 268 V250 H1196" className="mill-flow" />
+        <path
+          d={`${fanBlades(1148, 250)} M1160 244 H1194 M1160 256 H1194 M1194 240 V260`}
+          className="mill-part-line"
+        />
+        <path
+          d="M285 274 V396 H1110 V324 H1130 M747 252 V396 M1148 268 V250 H1196"
+          className="mill-flow"
+        />
         {GIN_STANDS.map((x) => (
           <path key={x} d={`M${x} 374 V396`} className="mill-flow" />
         ))}
       </g>
 
-      {/* ---------- 03 Filter: exhaust duct, drum filter, package filter, steel door ---------- */}
       <g data-z="filter">
-        <path d="M328 148 V140 M340 148 V140 M1018 140 V156 M1030 140 V156 M888 204 H956 M888 216 H956" className="mill-part-line" />
+        <path
+          d="M328 148 V140 M340 148 V140 M1018 140 V156 M1030 140 V156 M888 204 H956 M888 216 H956"
+          className="mill-part-line"
+        />
         <rect x={322} y={128} width={708} height={12} rx={3} className="mill-part" />
         <rect x={956} y={156} width={84} height={88} rx={4} className="mill-part" />
         <circle cx={998} cy={200} r={30} className="mill-part-line" />
         <circle cx={998} cy={200} r={21} className="mill-part-line" />
-        <path d="M998 179 V221 M977 200 H1019 M983 185 L1013 215 M1013 185 L983 215" className="mill-part-line" />
+        <path
+          d="M998 179 V221 M977 200 H1019 M983 185 L1013 215 M1013 185 L983 215"
+          className="mill-part-line"
+        />
         <path d="M1040 194 H1056 M1040 206 H1056" className="mill-part-line" />
         <rect x={1056} y={168} width={48} height={88} rx={3} className="mill-part" />
-        <path d={`${pleats(1064, 178, 246)} ${pleats(1086, 178, 246)}`} className="mill-part-line" />
+        <path
+          d={`${zigzag(1064, 178, 246, 7)} ${zigzag(1086, 178, 246, 7)}`}
+          className="mill-part-line"
+        />
         <path d="M1062 168 V98 M1074 168 V98 M1056 98 H1080" className="mill-part-line" />
         <rect x={934} y={322} width={12} height={58} rx={1.5} className="mill-part" />
         <path d="M937 326 V376 M942 350 V354" className="mill-part-line" />
-        <path d="M334 148 V134 H1024 V172 M888 210 H970 M1028 200 H1068 V100" className="mill-flow" />
+        <path
+          d="M334 148 V134 H1024 V172 M888 210 H970 M1028 200 H1068 V100"
+          className="mill-flow"
+        />
       </g>
 
-      {/* ---------- 04 Compact: fibre compactor and its compacted waste ---------- */}
       <g data-z="compact">
         <path d="M992 244 V318 M1004 244 V318 M1028 366 H1036" className="mill-part-line" />
         <rect x={968} y={318} width={60} height={62} rx={3} className="mill-part" />
@@ -258,7 +226,6 @@ export function GinningMill() {
         <path d="M998 236 V326 M1024 366 H1044" className="mill-flow" />
       </g>
 
-      {/* ---------- 05 Control: panels, pressure sensors ---------- */}
       <g data-z="control">
         <rect x={228} y={322} width={20} height={58} rx={1.5} className="mill-part" />
         <path d="M232 330 H244 M232 336 H244 M238 344 V372" className="mill-part-line" />
@@ -269,36 +236,10 @@ export function GinningMill() {
         {SENSORS.map(({ x, y, stem }) => (
           <g key={x}>
             <path d={stem} className="mill-part-line" />
-            <circle cx={x} cy={y} r={9} className="mill-pulse" />
-            <circle cx={x} cy={y} r={4.5} className="mill-part" />
-            <circle cx={x} cy={y} r={1.5} className="mill-dot" />
+            <MillSensor x={x} y={y} />
           </g>
         ))}
       </g>
-
-      {/* ---------- Leaders from each label to its equipment ---------- */}
-      {ginningMill.tags.map((tag) => (
-        <g key={tag.label} data-z={tag.zone} className="mill-leader" style={tagOrder(ginningMill.tags, tag)}>
-          <path d={`M${tag.at[0]} ${tag.at[1]} L${tag.to[0]} ${tag.to[1]}`} />
-          <path d={`M${tag.at[0]} ${tag.at[1]} h0.01`} className="mill-pin" />
-        </g>
-      ))}
-
-      {/*
-        ---------- Departments, as a dimension line under the section ----------
-        Names over the line, so a framing that cuts the drawing short of the line still shows them.
-      */}
-      <g className="mill-dims">
-        <path d="M20 446 H1180" />
-        {[...new Set(DEPARTMENTS.flatMap((department) => [department.from, department.to]))].map((x) => (
-          <path key={x} d={`M${x} 440 V452`} />
-        ))}
-        {DEPARTMENTS.map((department) => (
-          <text key={department.label} x={(department.from + department.to) / 2} y={439} textAnchor="middle">
-            {department.label}
-          </text>
-        ))}
-      </g>
-    </svg>
+    </>
   );
 }

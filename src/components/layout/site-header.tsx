@@ -1,11 +1,10 @@
 import { industries } from "@/content/industries";
-import { routes } from "@/content/navigation";
+import { routes } from "@/content/routes";
 import { getProduct, productFamilies, type ProductSlug } from "@/content/products";
 import type { ProductFamilySlug } from "@/content/types";
 
 import { HeaderClient, type HeaderMenus } from "./header-client";
 
-/** Representative render shown in the Products menu preview for each family. */
 const FAMILY_VISUAL: Record<ProductFamilySlug, ProductSlug> = {
   "air-handling": "air-washer",
   fans: "radial-fan",
@@ -13,10 +12,6 @@ const FAMILY_VISUAL: Record<ProductFamilySlug, ProductSlug> = {
   controls: "hmi",
 };
 
-/**
- * Server component: assembles navigation data from the content layer so the client bundle receives
- * only the plain fields the menus render.
- */
 export function SiteHeader() {
   const menus: HeaderMenus = {
     products: {
@@ -36,7 +31,7 @@ export function SiteHeader() {
         slug: industry.slug,
         label: industry.name,
         href: routes.industry(industry.slug),
-        image: getProduct(industry.heroProduct as ProductSlug).image,
+        image: getProduct(industry.heroProduct).image,
       })),
     },
   };

@@ -1,10 +1,11 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { StatusScreen } from "@/components/status/status-screen";
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { ButtonLink } from "@/components/ui/primitives";
 import { getIndustry, journeyRank, otherSectors } from "@/content/industries";
 import { industryPages } from "@/content/industry-pages";
-import { routes } from "@/content/navigation";
+import { routes } from "@/content/routes";
 
 const LINKS = [...industryPages]
   .sort((a, b) => journeyRank(a.slug) - journeyRank(b.slug))
@@ -20,7 +21,6 @@ const LINKS = [...industryPages]
 const others = otherSectors.map((sector) => sector.toLowerCase());
 const OTHERS = `${others.slice(0, -1).join(", ")} and ${others.at(-1)}`;
 
-/** An industry address we don't have a page for: the way back is every industry, in journey order. */
 export default function IndustryNotFound() {
   return (
     <StatusScreen
@@ -37,10 +37,7 @@ export default function IndustryNotFound() {
           </ButtonLink>
           <ButtonLink href={routes.quote} variant="outlineDark" size="lg">
             Tell us about your plant
-            <ArrowUpRight
-              aria-hidden
-              className="size-4 transition-transform duration-300 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5"
-            />
+            <LinkArrow direction="out" />
           </ButtonLink>
         </>
       }

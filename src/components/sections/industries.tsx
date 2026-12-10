@@ -1,14 +1,14 @@
 import { Container, SectionHeading } from "@/components/ui/primitives";
 import { industries } from "@/content/industries";
-import { routes } from "@/content/navigation";
-import { getProduct, getProductsByIndustry, type ProductSlug } from "@/content/products";
+import { routes } from "@/content/routes";
+import { getProduct, getProductsByIndustry } from "@/content/products";
 
 import { IndustriesScroller, type IndustryStep } from "./industries-scroller";
 
 export function Industries() {
   const steps: IndustryStep[] = industries.map((industry) => {
     const products = getProductsByIndustry(industry.slug);
-    const featured = getProduct(industry.heroProduct as ProductSlug);
+    const featured = getProduct(industry.heroProduct);
     return {
       slug: industry.slug,
       name: industry.name,
@@ -26,7 +26,10 @@ export function Industries() {
   });
 
   return (
-    <section aria-labelledby="industries-title" className="relative bg-canvas pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-32">
+    <section
+      aria-labelledby="industries-title"
+      className="relative bg-canvas pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-32 pointer-coarse:content-auto"
+    >
       <Container>
         <SectionHeading
           id="industries-title"

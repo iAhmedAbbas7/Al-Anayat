@@ -1,9 +1,8 @@
 import type { ProductSlug } from "./products";
 
-export interface SystemStage {
+interface SystemStage {
   readonly title: string;
   readonly body: string;
-  /** The lead product first: it takes the centre of the scene in the products film. */
   readonly products: readonly ProductSlug[];
 }
 
@@ -11,19 +10,13 @@ export interface AirSystem {
   readonly id: string;
   readonly eyebrow: string;
   readonly title: string;
-  /** Compact label for tight spaces (the film's scrubber on phones). */
   readonly shortTitle: string;
   readonly summary: string;
   readonly note: { readonly text: string; readonly icon: "loop" | "bale" | "control" };
-  /** For a loop: the stage the air returns to after the last one. */
   readonly returnTo?: number;
   readonly stages: readonly SystemStage[];
 }
 
-/**
- * Where every catalogue product sits in a mill's air system. Each of the 31 products appears exactly
- * once across the three systems. Shared by the products film and each product's page.
- */
 export const systems: readonly AirSystem[] = [
   {
     id: "climate-loop",
@@ -42,7 +35,13 @@ export const systems: readonly AirSystem[] = [
       {
         title: "Wash & condition",
         body: "Air washers cool and humidify the air, fed by pumped, filtered water.",
-        products: ["air-washer", "housing-type-package-ac", "water-supply-pump", "rotary-water-filter", "air-tight-steel-doors"],
+        products: [
+          "air-washer",
+          "housing-type-package-ac",
+          "water-supply-pump",
+          "rotary-water-filter",
+          "air-tight-steel-doors",
+        ],
       },
       {
         title: "Supply",
@@ -77,12 +76,21 @@ export const systems: readonly AirSystem[] = [
       {
         title: "Convey",
         body: "Transport fans carry fibre and dust through the ducting.",
-        products: ["material-transport-fan", "high-capacity-transport-fan", "radial-fan-down-direction"],
+        products: [
+          "material-transport-fan",
+          "high-capacity-transport-fan",
+          "radial-fan-down-direction",
+        ],
       },
       {
         title: "Separate & filter",
         body: "Pre-filters, condensers and filter units separate fibre from dust.",
-        products: ["fibre-separator-condenser", "pre-filter-top-suction", "housing-type-package-filter", "dust-collection-system"],
+        products: [
+          "fibre-separator-condenser",
+          "pre-filter-top-suction",
+          "housing-type-package-filter",
+          "dust-collection-system",
+        ],
       },
       {
         title: "Compact & bale",
@@ -118,7 +126,6 @@ export const systems: readonly AirSystem[] = [
   },
 ];
 
-/** A product's place in the air system: which system, and which stage of it. */
 export interface Placement {
   readonly system: AirSystem;
   readonly systemIndex: number;

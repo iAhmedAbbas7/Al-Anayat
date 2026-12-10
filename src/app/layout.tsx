@@ -5,16 +5,15 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
 import { SharedSvgDefs } from "@/components/ui/airflow-lines";
+import { pages } from "@/content/pages";
 import { site } from "@/content/site";
 
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
-const title = "Al-Anayat Air Engineering — Air Humidification & Waste Collection for Textile Mills";
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: title, template: `%s | ${site.name}` },
+  title: { default: pages.home.title, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.name,
   keywords: [
@@ -27,16 +26,9 @@ export const metadata: Metadata = {
     "weaving humidification",
     "Al-Anayat",
   ],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: site.url,
-    siteName: site.name,
-    title,
-    description: site.description,
-    locale: "en_PK",
-  },
-  twitter: { card: "summary_large_image", title, description: site.description },
+  openGraph: { type: "website", siteName: site.name, locale: "en_PK" },
+  twitter: { card: "summary_large_image" },
+  robots: { googleBot: { "max-image-preview": "large" } },
   formatDetection: { telephone: false },
   category: "Industrial engineering",
 };
@@ -48,16 +40,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      // In-page anchors scroll smoothly; route changes jump straight to the new page's top.
-      data-scroll-behavior="smooth"
-      className={`${fontVariables} antialiased`}
-    >
+    <html lang="en" data-scroll-behavior="smooth" className={`${fontVariables} antialiased`}>
       <body className="min-h-dvh">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-ink-950 focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-ink-950 focus:shadow-lg"
         >
           Skip to content
         </a>
